@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>互動式會計學學習系統｜記帳士會計學概要與財務比率分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數 (Design Tokens)
+       ========================================================================== */
+    :root {
+      --navy: #1e3a5f;
+      --navy-dark: #152a45;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --debit: #1d4ed8;
+      --debit-bg: #eff6ff;
+      --credit: #047857;
+      --credit-bg: #ecfdf5;
+      --trap: #c2410c;
+      --trap-bg: #fff7ed;
+      --eas: #6d28d9;
+      --eas-bg: #f5f3ff;
+      --theory: #0369a1;
+      --theory-bg: #f0f9ff;
+      --diff: #b45309;
+      --diff-bg: #fffbeb;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 10px rgba(30, 58, 95, 0.06);
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. 整體版面與響應式架構 (Layout & RWD)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* 左側固定導覽欄 */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--navy);
+      color: #fff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sidebar-brand {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      padding: 16px 18px 6px;
+      font-weight: 600;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0 10px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+      margin-bottom: 3px;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .nav-badge.alert {
+      background: #ef4444;
+    }
+
+    .chapter-nav-btn {
+      font-size: 13px;
+      padding: 8px 12px;
+      color: #cbd5e1;
+    }
+    .chapter-nav-btn.active {
+      background: rgba(37, 99, 235, 0.35);
+      border-left: 3px solid #60a5fa;
+      color: #fff;
+    }
+
+    /* 主內容區 */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      color: var(--navy);
+      font-size: 18px;
+      line-height: 1;
+    }
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .content-area {
+      padding: 24px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 90;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .content-area { padding: 16px; }
+      .topbar { padding: 10px 14px; }
+    }
+
+    /* ==========================================================================
+       3. 通用元件 (Cards, Buttons, Badges, Tables, Accordions)
+       ========================================================================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); border-color: #cbd5e1; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-dark); }
+    .btn-success { background: var(--credit); color: #fff; }
+    .btn-success:hover { background: #065f46; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+    /* 語意標籤 */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .tag-eas { background: var(--eas-bg); color: var(--eas); border: 1px solid #ddd6fe; }
+    .tag-theory { background: var(--theory-bg); color: var(--theory); border: 1px solid #bae6fd; }
+    .tag-tip { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+    .tag-trap { background: var(--trap-bg); color: var(--trap); border: 1px solid #fed7aa; }
+    .tag-diff { background: var(--diff-bg); color: var(--diff); border: 1px solid #fde68a; }
+    .tag-debit { background: var(--debit-bg); color: var(--debit); border: 1px solid #bfdbfe; }
+    .tag-credit { background: var(--credit-bg); color: var(--credit); border: 1px solid #a7f3d0; }
+
+    /* 表格 */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: #fff;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafcff; }
+
+    /* 借貸分錄表格 */
+    .journal-table td.amt {
+      text-align: right;
+      font-family: 'Inter', monospace;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .journal-table .debit-cell { color: var(--debit); font-weight: 600; }
+    .journal-table .credit-cell { color: var(--credit); font-weight: 600; padding-left: 28px; }
+
+    /* 數學公式盒 */
+    .formula-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--navy);
+      overflow-x: auto;
+    }
+
+    /* 提示區塊 */
+    .callout {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      font-size: 14px;
+    }
+    .callout-trap { background: var(--trap-bg); border-left: 4px solid var(--trap); }
+    .callout-eas { background: var(--eas-bg); border-left: 4px solid var(--eas); }
+    .callout-diff { background: var(--diff-bg); border-left: 4px solid var(--diff); }
+    .callout-info { background: var(--primary-soft); border-left: 4px solid var(--primary); }
+
+    /* 手風琴 (Accordion) */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 14px 16px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .accordion-header:hover { background: #f1f5f9; }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 99px;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .accordion-icon {
+      transition: transform 0.2s;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .accordion-item.open .accordion-icon { transform: rotate(180deg); }
+    .accordion-body {
+      display: none;
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .accordion-item.open .accordion-body { display: block; }
+
+    /* 篩選列與表單控制 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .filter-chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      font-weight: 600;
+    }
+
+    input[type="text"], input[type="number"], select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* 選項按鈕 */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      transition: all 0.15s;
+      display: block;
+    }
+    .option-btn:hover { background: var(--primary-soft); border-color: #93c5fd; }
+    .option-btn.selected { background: var(--primary-soft); border-color: var(--primary); font-weight: 600; }
+    .option-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 600; }
+
+    /* 回饋訊息框 */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+    }
+    .feedback-box.ok { background: var(--success-bg); border: 1px solid #bbf7d0; color: #14532d; }
+    .feedback-box.err { background: var(--danger-bg); border: 1px solid #fecaca; color: #7f1d1d; }
+
+    /* 網格系統 */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 768px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* 統計卡片 */
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 28px; font-weight: 700; color: var(--navy); margin: 4px 0; }
+    .stat-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+
+    /* 進度條 */
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* 分錄填寫列 */
+    .je-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 140px 44px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .je-row { grid-template-columns: 75px 1fr 100px 36px; gap: 6px; }
+    }
+
+    /* 計算步驟揭示 */
+    .calc-step {
+      border-left: 3px solid var(--primary);
+      background: #f8fafc;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    /* 自訂 Modal 與 Toast (絕不使用 alert/confirm) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      z-index: 300;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       4. 列印與匯出 PDF 樣式 (@media print)
+       ========================================================================== */
+    @media print {
+      body { background: #fff; color: #000; font-size: 12pt; }
+      .sidebar, .topbar, .sidebar-overlay, .no-print, .btn, .filter-bar { display: none !important; }
+      .main-wrap { margin-left: 0 !important; }
+      .content-area { max-width: 100% !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+      .accordion-body { display: block !important; }
+      .accordion-icon { display: none !important; }
+      .formula-box, .callout { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 手機版遮罩 -->
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <!-- 左側固定導覽欄 -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">📘 記帳士會計學互動系統</div>
+      <div class="sidebar-sub">會計學概要與財務比率分析（EAS 準則版）</div>
+    </div>
+
+    <div class="nav-section-title">六大互動學習模組</div>
+    <ul class="nav-list" id="moduleNav">
+      <li><button class="nav-btn active" data-mod="concepts" onclick="switchModule('concepts')">📖 1. 會計觀念教學</button></li>
+      <li><button class="nav-btn" data-mod="formulas" onclick="switchModule('formulas')">🧮 2. 會計公式與試算</button></li>
+      <li><button class="nav-btn" data-mod="journals" onclick="switchModule('journals')">✍️ 3. 會計分錄練習</button></li>
+      <li><button class="nav-btn" data-mod="calculations" onclick="switchModule('calculations')">📐 4. 計算題互動練習</button></li>
+      <li><button class="nav-btn" data-mod="quiz" onclick="switchModule('quiz')">📝 5. 考試題庫測驗</button></li>
+      <li>
+        <button class="nav-btn" data-mod="records" onclick="switchModule('records')">
+          📊 6. 錯題與學習紀錄
+          <span id="mistakeBadge" class="nav-badge alert hidden">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="nav-section-title">觀念教學章節導覽</div>
+    <ul class="nav-list" id="chapterNav"></ul>
+
+    <div style="margin-top:auto; padding:16px 18px; border-top:1px solid rgba(255,255,255,0.12); font-size:12px; color:#94a3b8;">
+      依據 16 頁記帳士完整教材編製<br>
+      適用準則：企業會計準則公報 (EAS)
+    </div>
+  </aside>
+
+  <!-- 主內容區 -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="開啟選單">☰</button>
+        <div id="topbarTitle" class="topbar-title">模組一：會計觀念教學（7 步驟互動教材）</div>
+      </div>
+      <div class="topbar-actions no-print">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ 列印 / 匯出 PDF</button>
+        <button class="btn btn-navy btn-sm" onclick="switchModule('records')">📊 學習紀錄</button>
+      </div>
+    </header>
+
+    <main id="appContent" class="content-area">
+      <!-- 動態渲染六大模組 -->
+    </main>
+  </div>
+</div>
+
+<!-- 通用自訂彈窗 (Modal) -->
+<div id="customModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+      <h3 id="modalTitle" style="color:var(--navy); font-size:17px;"></h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕ 關閉</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 輕量提示 (Toast) -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================================
+   資料層 (window.ACCOUNTING_DATA)
+   完全依據使用者上傳之 16 頁教材整理，結構清晰方便日後擴充
+   ============================================================================ */
+window.ACCOUNTING_DATA = {
+  // 1. 六大章節（嚴格遵循 7 步驟教學順序）
+  chapters: [
+    {
+      id: "ch1",
+      num: "第一章",
+      title: "會計基本觀念、EAS 準則體系與流動性分類",
+      subtitle: "考試制度、三大會計原理、EAS 核心公報與 IFRS/FAS 差異、流動比率影響",
+      steps: [
+        {
+          step: "第一步：觀念是什麼（基本定義）",
+          html: `
+            <p>會計學並非單靠背誦名詞與公式即可通過的科目，而是一套<strong>資產、負債、權益、收益與費損</strong>彼此牽動的邏輯系統。</p>
+            <div class="callout callout-info" style="margin-top:10px;">
+              <strong>📌 記帳士考試制度與命題大綱：</strong><br>
+              • <strong>考試時間與題型：</strong>2 小時，採混合題型——申論題 <strong>50 分</strong>（通常為 2 至 4 題綜合計算與分錄題）＋測驗題 <strong>50 分</strong>（共 20 題單選題，每題 2.5 分）。<br>
+              • <strong>命題大綱四大模組：</strong>(1) 會計原理及程序、(2) 資產認列與衡量、(3) 負債及權益、(4) 製造業會計與財務報表。
+            </div>
+            <p style="margin-top:10px;"><span class="tag tag-eas">【準則規定】</span><strong>流動資產與流動負債（EAS 2 第 30、31、32 條）：</strong></p>
+            <ul style="margin-left:20px; margin-top:6px;">
+              <li><strong>流動資產（§30）：</strong>預期於正常營業週期中實現、於報導期間結束日後 12 個月內實現、主要為交易目的而持有，或屬於現金及約當現金。</li>
+              <li><strong>流動負債（§32）：</strong>預期於正常營業週期中清償，或於報導期間結束日後 12 個月內到期清償者。</li>
+              <li><strong>營業週期假定（§31）：</strong>若企業之正常營業週期無法明確辨認，應假定為 <strong>12 個月</strong>。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第二步：為什麼會有這個會計處理原則（原理與準則分流）",
+          html: `
+            <p><span class="tag tag-theory">【學理解釋】</span><strong>三大會計原理：</strong></p>
+            <ol style="margin-left:20px; margin-top:6px;">
+              <li><strong>應計基礎（權責發生基礎）與配合原則：</strong>在交易發生、商品所有權移轉或勞務提供時即認列收入，而非等到收現才認列；為創造該收入所發生的成本與費用（如壞帳費用），應於同一期間認列以相配合。</li>
+              <li><strong>穩健原則（保守原則）：</strong>當資產評價存在不確定性時，應避免高估資產或收益，亦不低估負債或費損（如存貨採 LCNRV、傳統零售價法僅加淨加價不扣淨減價、應收帳款採備抵法）。</li>
+              <li><strong>充分揭露原則與實質重於形式：</strong>財務報表應提供所有攸關決策之資訊（如應收票據貼現總額法貸記「貼現應收票據」揭露或有負債風險）。</li>
+            </ol>
+            <div class="callout callout-eas" style="margin-top:12px;">
+              <span class="tag tag-eas">【準則規定】</span><strong>我國會計準則分流制度（2013 年起）：</strong><br>
+              公開發行公司全面採用國際財務報導準則（<strong>IFRS</strong>）；非公開發行中小企業適用<strong>企業會計準則公報（EAS）</strong>。記帳士考試作答依據嚴格限定為當次考試上一年度公開之各號 <strong>EAS、商業會計法與商業會計處理準則</strong>。
+            </div>
+          `
+        },
+        {
+          step: "第三步：相關會計科目、核心 EAS 公報與借貸法則",
+          html: `
+            <p><strong>會計要素借貸基本法則：</strong></p>
+            <ul style="margin-left:20px; margin-top:4px; margin-bottom:12px;">
+              <li><span class="tag tag-debit">借方增加 / 貸方減少</span> 資產類、費損類科目。</li>
+              <li><span class="tag tag-credit">貸方增加 / 借方減少</span> 負債類、權益類、收益類科目，以及<strong>資產減項</strong>（備抵呆帳、累計折舊、累計減損、備抵存貨跌價損失）。</li>
+            </ul>
+            <p><strong>核心 EAS 公報總整理：</strong></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>公報編號與名稱</th><th>核心條文與重點規範</th><th>考試常見應用</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>EAS 2</strong> 財務報表之表達</td><td>§22 首次適用過渡與追溯調整；§30~32 流動資產、營業週期（無法辨認假定 12 個月）與流動負債。</td><td>判斷流動/非流動分類、營業週期、分析交易對流動比率之影響。</td></tr>
+                  <tr><td><strong>EAS 4</strong> 會計政策、會計估計與錯誤</td><td>估計變動採「推延適用法」；政策變動與前期錯誤更正採「追溯重編法」；§15 第 2 項實務上不可行例外。</td><td>折舊年限/殘值/方法變更計算、前期存貨與資本化錯誤更正。</td></tr>
+                  <tr><td><strong>EAS 5</strong> 存貨</td><td>規範存貨成本流動假設（§19 等）及期末成本與淨變現價值孰低衡量（LCNRV）。</td><td>比較 FIFO 與平均法之攸關性、LCNRV 評價。</td></tr>
+                  <tr><td><strong>EAS 12</strong> 所得稅</td><td>§16、22、24、32 規定遞延所得稅資產僅就「很有可能實現」部分直接認列，不另設備抵評價科目。</td><td>遞延所得稅資產認列條件與期末重評估。</td></tr>
+                  <tr><td><strong>EAS 15</strong> 金融工具（112/1/1 第二次修訂）</td><td>參考 IFRS 9 經營模式與 SPPI 測試分 FVTPL、FVOCI、AC；§14 除列條件；§28 無活絡市場權益工具可靠衡量。</td><td>金融資產重分類、混合合約處理、應收票據貼現/出售除列判斷。</td></tr>
+                  <tr><td><strong>EAS 30</strong> 生物資產</td><td>生物資產原始認列及期末按「公允價值減出售成本（FVLCS）」衡量；收成農產品按 FVLCS 轉列存貨。</td><td>農場購入蛋雞及收成雞蛋之入帳金額與損益影響。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第四步：完整實際範例（流動比率 2:1 時之交易影響）",
+          html: `
+            <p><strong>白話情境：</strong>假設某公司目前流動資產為 $200,000、流動負債為 $100,000，因此<strong>流動比率 = 2 : 1（大於 1）</strong>。當公司發生不同交易時，流動比率會上升、下降還是不變？</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>交易事項</th><th>對流動資產與流動負債之影響</th><th>流動比率變化</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 宣告 5% 股票股利</td><td>僅權益內部重分類（保留盈餘減少、待分配股票股利增加），流動資產與負債皆不變。</td><td><strong>不變</strong></td></tr>
+                  <tr><td>(2) 收到客戶償還短期欠款</td><td>現金增加、應收帳款減少，流動資產總額不變。</td><td><strong>不變</strong></td></tr>
+                  <tr><td>(3) 以現金清償短期負債</td><td>流動資產與流動負債同額減少（例如各減 $50,000 → 150,000 / 50,000 = 3:1）。</td><td><strong style="color:var(--credit);">上升</strong></td></tr>
+                  <tr><td>(4) 賒購商品</td><td>存貨（流動資產）與應付帳款（流動負債）同額增加（例如各增 $100,000 → 300,000 / 200,000 = 1.5:1）。</td><td><strong style="color:var(--trap);">下降</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第五步：逐步展示邏輯推導（比率大於 1 之數學法則）",
+          html: `
+            <div class="calc-step">
+              <strong>步驟 1：寫出原始流動比率</strong><br>
+              設原流動資產 = 200，原流動負債 = 100，原比率 = 200 / 100 = 2.0（大於 1）。
+            </div>
+            <div class="calc-step">
+              <strong>步驟 2：分子分母同增相同正數（如賒購商品 +50）</strong><br>
+              新比率 = (200 + 50) / (100 + 50) = 250 / 150 ≈ 1.67 < 2.0 → <strong>比率下降</strong>。
+            </div>
+            <div class="calc-step">
+              <strong>步驟 3：分子分母同減相同正數（如清償短期負債 -50）</strong><br>
+              新比率 = (200 - 50) / (100 - 50) = 150 / 50 = 3.0 > 2.0 → <strong>比率上升</strong>。
+            </div>
+          `
+        },
+        {
+          step: "第六步：隨堂互動練習（即時確認理解）",
+          practiceId: "ch1_p1"
+        },
+        {
+          step: "第七步：考試重點、常見陷阱與 EAS vs. IFRS/舊 FAS 差異",
+          html: `
+            <div class="callout callout-diff">
+              <span class="tag tag-diff">【文獻/準則差異】</span><strong>企業會計準則（EAS）與 IFRS / 舊有 FAS 核心差異對照表：</strong>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>比較項目</th><th>企業會計準則公報 (EAS)</th><th>IFRS 或我國舊有 FAS</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>金融資產分類與減損 (EAS 15)</strong></td><td>第二次修訂參考 IFRS 9 分 FVTPL、FVOCI、AC，但實務對無活絡市場且無法可靠衡量權益工具仍保留「以成本衡量之金融資產」；採<strong>已發生減損損失模式</strong>。</td><td>IFRS 9 全面取消「以成本衡量之金融資產」，且對債權工具強制採「預期信用減損模式」。</td></tr>
+                  <tr><td><strong>無活絡市場權益工具 (EAS 15 §28)</strong></td><td>若合理公允價值估計數區間變異性非重大，或各估計數機率能合理評估，仍應以公允價值衡量。</td><td>舊有 FAS 規定未上市櫃或興櫃股票且無重大影響力者，直接列為以成本衡量。</td></tr>
+                  <tr><td><strong>金融資產除列 (EAS 15 §14)</strong></td><td>三步驟：合約權利失效、幾乎所有風險報酬移轉，或保留部分重大風險報酬但已移轉控制權。</td><td>舊有 FAS 單純以「是否喪失控制力」作為除列標準。</td></tr>
+                  <tr><td><strong>前期錯誤更正不可行 (EAS 4 §15)</strong></td><td>明定若追溯更正於實務上不可行，應自實務上可行之最早表達期間追溯重編初始金額。</td><td>舊有 FAS 規定應調整發現年度期初保留盈餘並重編，無例外規定。</td></tr>
+                  <tr><td><strong>遞延所得稅資產 (EAS 12 §16)</strong></td><td>僅就「很有可能實現」部分直接認列（淨額法精神），<strong>不設</strong>備抵評價科目。</td><td>舊有 FAS 22 採總額法，全額認列再提列「備抵評價」科目。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout-trap">
+              <span class="tag tag-trap">【常見陷阱】</span>記帳士考試切勿拿 IFRS 9 的「預期信用減損」或舊 FAS 的「遞延所得稅備抵評價」作答；營業週期無法辨認時是假定 <strong>12 個月</strong>，不是 6 個月！
+            </div>
+          `
+        }
+      ]
+    },
+    {
+      id: "ch2",
+      num: "第二章",
+      title: "現金與銀行存款調節表",
+      subtitle: "在途存款、未兌現支票、退票、雙欄式平衡與公司端調整分錄",
+      steps: [
+        {
+          step: "第一步：觀念是什麼（基本定義）",
+          html: `
+            <p><span class="tag tag-theory">【學理解釋】</span><strong>銀行調節表（Bank Reconciliation Statement）</strong>是用來核對「公司帳簿記載的銀行存款餘額」與「銀行對帳單顯示的帳戶餘額」之間差異的對帳表格。</p>
+            <ul style="margin-left:20px; margin-top:8px;">
+              <li><strong>在途存款（Deposit in Transit）：</strong>公司已入帳但銀行尚未入帳的存款（例如月底最後一天送存，銀行隔天才入帳）。</li>
+              <li><strong>未兌現支票（Outstanding Check）：</strong>公司已開立並入帳，但收款人尚未向銀行提示兌領的支票。</li>
+              <li><strong>存款不足退票（NSF Check）：</strong>客戶開立的支票因存款不足遭銀行退票，銀行已自公司帳戶扣回，但公司尚未得知。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第二步：為什麼會有這個會計處理原則（形成原因與實務應用）",
+          html: `
+            <p><strong>觀念形成原因：</strong>企業與銀行各自獨立記帳，月底常因郵寄/清算時間差，以及雙方未知的交易（銀行直接扣手續費、代收票據或退票），導致兩邊餘額不同。若只將兩邊相減，無法分辨是時間差還是錯誤，因此必須編製雙向調節表找出真實可用現金。</p>
+            <div class="callout callout-info" style="margin-top:10px;">
+              <strong>🏢 實務應用情境（Bznk）：</strong>調節後的正確現金餘額是企業評估<strong>未來 1 至 3 個月資金缺口</strong>的起點，企業主會以此餘額搭配預計收回的應收帳款、供應商貨款、薪資、租金與稅款，規劃臨時週轉需求。
+            </div>
+            <p style="margin-top:10px;"><span class="tag tag-theory">【認列分錄條件】</span>只有<strong>「銀行端已處理但公司帳簿尚未入帳」</strong>及<strong>「公司端記帳錯誤」</strong>需要補做調整分錄。屬於銀行端時間差的「在途存款」與「未兌現支票」公司先前已正確入帳，<strong>絕對不可重複做分錄</strong>。</p>
+          `
+        },
+        {
+          step: "第三步：相關會計科目及借貸方向",
+          html: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>交易情境</th><th>借方科目（增加）</th><th>貸方科目（減少/增加）</th></tr></thead>
+                <tbody>
+                  <tr><td>銀行代收票據</td><td class="debit-cell">現金（或銀行存款）</td><td class="credit-cell">應收票據</td></tr>
+                  <tr><td>銀行代收利息</td><td class="debit-cell">現金（或銀行存款）</td><td class="credit-cell">利息收入</td></tr>
+                  <tr><td>銀行扣繳手續費 / 代付利息</td><td class="debit-cell">手續費 / 利息費用</td><td class="credit-cell">現金（或銀行存款）</td></tr>
+                  <tr><td>客戶存款不足退票 (NSF)</td><td class="debit-cell">應收帳款（恢復債權）</td><td class="credit-cell">現金（或銀行存款）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第四步：完整實際範例（107 年記帳士申論第三題第 1 小題—綠湖公司）",
+          html: `
+            <p><strong>題目情境：</strong>綠湖公司 20X7 年 12 月底公司帳載銀行存款餘額 <strong>$200,000</strong>，銀行對帳單餘額 <strong>$100,000</strong>。核對發現：</p>
+            <ol style="margin-left:20px; margin-top:6px;">
+              <li>12 月底送存存款 $30,000 銀行尚未入帳（在途存款）；</li>
+              <li>銀行代收票據 $22,000 公司未入帳；</li>
+              <li>銀行代付利息費用 $4,000 及手續費 $2,000 公司未入帳；</li>
+              <li>公司止付支票 $50,000 銀行職員疏忽誤付（銀行端錯誤）；</li>
+              <li>第 100 號支票 $15,000 及第 110 號支票 $5,000 尚未兌現（未兌現支票）；</li>
+              <li>部分客戶支票因存款不足遭退票（金額未知，設為 X）。</li>
+            </ol>
+            <p style="margin-top:8px;"><strong>求：</strong>退票金額 X、正確銀行存款餘額，以及公司端調整分錄。</p>
+          `
+        },
+        {
+          step: "第五步：逐步展示計算過程與公司端三筆標準分錄",
+          html: `
+            <div class="calc-step">
+              <strong>步驟 1：計算「調整後銀行餘額（正確餘額）」</strong><br>
+              銀行端調節：對帳單餘額 $100,000 ＋ 在途存款 $30,000 ＋ 銀行止付誤付 $50,000 － 未兌現支票 ($15,000 + $5,000)<br>
+              <div class="formula-box">正確銀行存款餘額 = 100,000 + 30,000 + 50,000 - 15,000 - 5,000 = $160,000</div>
+            </div>
+            <div class="calc-step">
+              <strong>步驟 2：列出「調整後公司帳面餘額」並反推退票金額 X</strong><br>
+              公司端調節：帳面餘額 $200,000 ＋ 銀行代收票據 $22,000 － 代付利息 $4,000 － 手續費 $2,000 － 退票 X = $160,000<br>
+              <div class="formula-box">216,000 - X = 160,000 ⇒ X = $56,000（存款不足退票）</div>
+            </div>
+            <div class="calc-step">
+              <strong>步驟 3：公司端三筆標準調整分錄</strong>
+              <div class="table-wrap">
+                <table class="journal-table">
+                  <thead><tr><th>項次與說明</th><th>會計科目</th><th style="text-align:right;">借方金額</th><th style="text-align:right;">貸方金額</th></tr></thead>
+                  <tbody>
+                    <tr><td rowspan="2">1. 銀行代收票據</td><td class="debit-cell">現金（銀行存款）</td><td class="amt">22,000</td><td class="amt"></td></tr>
+                    <tr><td class="credit-cell">應收票據</td><td class="amt"></td><td class="amt">22,000</td></tr>
+                    <tr><td rowspan="3">2. 銀行代付利息與手續費</td><td class="debit-cell">利息費用</td><td class="amt">4,000</td><td class="amt"></td></tr>
+                    <tr><td class="debit-cell">手續費</td><td class="amt">2,000</td><td class="amt"></td></tr>
+                    <tr><td class="credit-cell">現金（銀行存款）</td><td class="amt"></td><td class="amt">6,000</td></tr>
+                    <tr><td rowspan="2">3. 客戶存款不足退票</td><td class="debit-cell">應收帳款</td><td class="amt">56,000</td><td class="amt"></td></tr>
+                    <tr><td class="credit-cell">現金（銀行存款）</td><td class="amt"></td><td class="amt">56,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `
+        },
+        {
+          step: "第六步：隨堂互動練習（即時確認理解）",
+          practiceId: "ch2_p1"
+        },
+        {
+          step: "第七步：考試重點與常見陷阱",
+          html: `
+            <div class="callout callout-trap">
+              <span class="tag tag-trap">【高頻失分陷阱】</span><br>
+              1. <strong>誤做銀行端分錄：</strong>絕不可將「在途存款」與「未兌現支票」做成公司調整分錄。<br>
+              2. <strong>銀行端錯誤方向搞反：</strong>「公司止付支票但銀行誤付」，代表銀行多扣了錢，在銀行端調節應<strong>加回</strong>。<br>
+              3. <strong>公司端記帳錯誤：</strong>若支付供應商支票 $3,600 誤記為 $6,300（多扣了 $2,700），公司帳面餘額應加回 $2,700（借：現金 $2,700 / 貸：應付帳款 $2,700）。
+            </div>
+          `
+        }
+      ]
+    },
+    {
+      id: "ch3",
+      num: "第三章",
+      title: "應收款項、備抵法壞帳與應收票據貼現",
+      subtitle: "淨變現價值、備抵呆帳調整前借餘陷阱、票據貼現兩法比較",
+      steps: [
+        {
+          step: "第一步：觀念是什麼（基本定義）",
+          html: `
+            <p><span class="tag tag-theory">【學理解釋】</span>因企業主要營業活動（銷貨或提供勞務）產生之債權稱為<strong>「應收帳款」</strong>；非主要營業活動產生者列為「其他應收款」。</p>
+            <ul style="margin-left:20px; margin-top:8px;">
+              <li><strong>淨變現價值（應收帳款淨額）：</strong>應收帳款總額減除「備抵呆帳」後的餘額，代表企業預期真正能收回的現金金額。</li>
+              <li><strong>超過一年期之應收帳款：</strong>依據向日葵筆記，收款期間超過一年應考慮貨幣時間價值，按現值折現表達銷貨收入，面額與現值差額貸記「應收帳款折價」。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第二步：為什麼採用備抵法？損益表觀點 vs. 資產負債表觀點",
+          html: `
+            <p>若採「直接沖銷法」（等客戶確定倒閉才認列壞帳），會違反<strong>配合原則</strong>並高估期末應收帳款。因此會計採用<strong>備抵法</strong>，同時滿足配合原則與穩健原則。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>觀點分類</th><th>代表方法</th><th>計算結果之意義</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>損益表觀點</strong></td><td>銷貨（總額/淨額/賒銷）百分比法</td><td>算出的金額<strong>直接就是當期「呆帳費用」</strong>，不考慮調整前備抵餘額。</td></tr>
+                  <tr><td><strong>資產負債表觀點</strong></td><td>應收帳款餘額百分比法、帳齡分析法</td><td>算出的是期末<strong>「應有備抵呆帳貸餘」</strong>，須減除調整前貸餘（或加上調整前借餘）才得出呆帳費用。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第三步：相關會計科目及借貸方向",
+          html: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>主題</th><th>借方常見科目</th><th>貸方常見科目</th><th>資產減項 / 特殊科目</th></tr></thead>
+                <tbody>
+                  <tr><td>應收帳款與壞帳</td><td>應收帳款、壞帳費用（管理費用）</td><td>銷貨收入、應收帳款折價</td><td>備抵呆帳（應收帳款減項）；銷貨折扣/退回（收入減項）</td></tr>
+                  <tr><td>應收票據貼現</td><td>現金、票據貼現損失（或利息費用）、催收款項（拒付時）</td><td>應收票據、應收利息、利息收入</td><td>貼現應收票據（總額法下作為應收票據減項）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第四步：完整實際範例（臺東公司壞帳 & 花蓮公司票據貼現）",
+          html: `
+            <p><strong>範例 A（備抵呆帳調整前借餘—高點臺東公司）：</strong>X4 年初備抵呆帳貸餘 $4,400，年中沖銷呆帳 $5,600，收回已沖銷呆帳 $800，年底評估備抵呆帳應有貸餘為 $5,600。</p>
+            <p style="margin-top:10px;"><strong>範例 B（應收票據貼現—高點花蓮公司）：</strong>X3/6/1 收到面額 $150,000、6 個月期、年利率 5% 之票據；8/1 持往銀行貼現，貼現率 5.6%（一年以 360 天計）。若 12/1 到期時客戶拒付，花蓮公司代償本息及拒絕付款證明書費 $200。</p>
+          `
+        },
+        {
+          step: "第五步：逐步展示分錄及計算過程",
+          html: `
+            <div class="calc-step">
+              <strong>【範例 A：臺東公司】年中沖銷、收回與年底提列</strong><br>
+              1. 沖銷呆帳：借：備抵呆帳 $5,600 / 貸：應收帳款 $5,600。<br>
+              2. 收回已沖銷呆帳（<strong>須先恢復應收帳款，再收現</strong>）：<br>
+              　借：應收帳款 $800 / 貸：備抵呆帳 $800；再 借：現金 $800 / 貸：應收帳款 $800。<br>
+              3. 調整前備抵呆帳餘額 = 4,400 - 5,600 + 800 = <strong>-400（借餘 $400）</strong>。<br>
+              4. 年底應提列壞帳費用 = 期末應有貸餘 5,600 <strong>+ 調整前借餘 400</strong> = <strong>$6,000</strong>。<br>
+              　分錄：借：壞帳費用 $6,000 / 貸：備抵呆帳 $6,000。
+            </div>
+            <div class="calc-step">
+              <strong>【範例 B：花蓮公司】貼現損益法（國考最常用）四步驟</strong><br>
+              • <strong>步驟 1（補記 6/1~8/1 應計利息 2 個月）：</strong>150,000 × 5% × (2/12) = $1,250。<br>
+              　分錄：借：應收利息 $1,250 / 貸：利息收入 $1,250。<br>
+              • <strong>步驟 2（到期值、貼現息與貼現得現）：</strong><br>
+              　到期值 = 150,000 × (1 + 5% × 6/12) = <strong>$153,750</strong><br>
+              　貼現息（剩 4 個月）= 153,750 × 5.6% × (4/12) = <strong>$2,870</strong><br>
+              　貼現可得現金 = 153,750 - 2,870 = <strong>$150,880</strong><br>
+              • <strong>步驟 3（貼現損益與分錄）：</strong><br>
+              　帳面金額 = 150,000 + 1,250 = $151,250；貼現損益 = 150,880 - 151,250 = <strong>-$370（貼現損失）</strong>。<br>
+              　分錄：借：現金 $150,880、票據貼現損失 $370 / 貸：應收票據 $150,000、應收利息 $1,250。<br>
+              　<em>（註：若採總額法於有追索權時，則貸記「貼現應收票據」作為應收票據減項以充分揭露。）</em><br>
+              • <strong>步驟 4（12/1 到期遭拒付）：</strong>代償 $153,750 + $200 = $153,950。<br>
+              　分錄：借：催收款項 $153,950 / 貸：現金 $153,950。
+            </div>
+          `
+        },
+        {
+          step: "第六步：隨堂互動練習（即時確認理解）",
+          practiceId: "ch3_p1"
+        },
+        {
+          step: "第七步：考試重點與常見陷阱",
+          html: `
+            <div class="callout callout-trap">
+              <span class="tag tag-trap">【必考觀念與陷阱】</span><br>
+              1. <strong>沖銷壞帳對流動比率與速動比率之影響：</strong>借記「備抵呆帳」、貸記「應收帳款」，應收帳款總額與減項同額減少，<strong>應收帳款淨額完全不變</strong>，因此不影響當期損益、<strong>流動比率與速動比率均維持不變</strong>！<br>
+              2. <strong>調整前借餘陷阱：</strong>調整前備抵呆帳為借餘時，計算應提列壞帳費用必須用<strong>加法</strong>（期末應有貸餘 + 調整前借餘）。
+            </div>
+          `
+        }
+      ]
+    },
+    {
+      id: "ch4",
+      num: "第四章",
+      title: "存貨評價、估算方法與生物資產（EAS 5 & EAS 30）",
+      subtitle: "FIFO、LCNRV、傳統零售價法、毛利率法、隱含年利率與生物資產 FVLCS",
+      steps: [
+        {
+          step: "第一步：觀念是什麼（基本定義）",
+          html: `
+            <ul style="margin-left:20px;">
+              <li><span class="tag tag-eas">【EAS 5】</span><strong>存貨淨變現價值（NRV）：</strong>在一般商業情況下，指存貨的估計售價，減除至完工尚需投入的估計成本及估計銷售費用後的淨額。</li>
+              <li><span class="tag tag-eas">【EAS 30】</span><strong>生物資產：</strong>指活的動物或植物（例如農場飼養的蛋雞）。<strong>農產品：</strong>指自生物資產採收的收穫物（例如自蛋雞收成的放牧雞蛋）。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第二步：為什麼會有這些會計處理原則",
+          html: `
+            <ul style="margin-left:20px;">
+              <li><strong>FIFO 最具攸關性（EAS 5）：</strong>先進先出法下，期末留在帳上的存貨屬於「最近期購入」，其成本最接近期末市價，提供最攸關的期末存貨評價資訊。</li>
+              <li><strong>LCNRV 與傳統零售價法（穩健原則）：</strong>期末存貨採成本與 NRV 孰低衡量，跌價認列「備抵存貨跌價損失」，未來回升僅得於原提列範圍內迴轉。傳統零售價法計算成本率時<strong>「僅加淨加價、不扣淨減價」</strong>，使分母變大、成本率降低，以求穩健低估期末存貨成本。</li>
+              <li><strong>跨期存貨錯誤自動抵銷：</strong>期末存貨低估 → 當期銷貨成本高估、淨利低估；次期因期初存貨低估 → 次期銷貨成本低估、淨利高估，兩期自動抵銷。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第三步：相關會計科目與 EAS 30 衡量規則",
+          html: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>資產項目</th><th>衡量基礎（EAS 30）</th><th>差額處理</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>生物資產</strong>（原始認列及期末）</td><td>公允價值減出售成本（<strong>FVLCS</strong>）</td><td>購入價（含運入運費）與 FVLCS 之差額，直接認列<strong>當期損益</strong>。</td></tr>
+                  <tr><td><strong>自生物資產收成之農產品</strong></td><td>於收成點按 <strong>FVLCS</strong> 轉列存貨</td><td>認列農產品收成利益。</td></tr>
+                  <tr><td><strong>外購之農產品</strong></td><td>按<strong>實際取得成本</strong>（買價 + 運入運費）入帳</td><td>不適用 FVLCS 原始損益。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第四步：完整實際範例（114 年記帳士申論第一題—甲農場）",
+          html: `
+            <p><strong>題目情境：</strong>甲農場 1 月初以 <strong>$20,000</strong> 購入蛋雞一批，支付運入運費 <strong>$500</strong>；當日市場公允價值為 <strong>$21,000</strong>，若立即出售須付運至市場運費 <strong>$300</strong> 及出售成本 <strong>$400</strong>。請計算購入當日生物資產入帳金額、分錄及對損益之影響。</p>
+          `
+        },
+        {
+          step: "第五步：逐步展示分錄及計算過程",
+          html: `
+            <div class="calc-step">
+              <strong>步驟 1：計算生物資產入帳金額（FVLCS）</strong><br>
+              FVLCS = 公允價值 $21,000 － 運至市場運費 $300 － 出售成本 $400 = <strong>$20,300</strong>。
+            </div>
+            <div class="calc-step">
+              <strong>步驟 2：計算實際支付現金總額與原始認列損益</strong><br>
+              實際支付現金 = 買價 $20,000 ＋ 運入運費 $500 = <strong>$20,500</strong>。<br>
+              原始認列損益 = $20,300 － $20,500 = <strong>-$200（原始認列生物資產損失 $200，淨利減少 $200）</strong>。
+            </div>
+            <div class="calc-step">
+              <strong>步驟 3：入帳分錄</strong>
+              <div class="table-wrap">
+                <table class="journal-table">
+                  <thead><tr><th>會計科目</th><th style="text-align:right;">借方金額</th><th style="text-align:right;">貸方金額</th></tr></thead>
+                  <tbody>
+                    <tr><td class="debit-cell">生物資產</td><td class="amt">20,300</td><td class="amt"></td></tr>
+                    <tr><td class="debit-cell">原始認列生物資產損失</td><td class="amt">200</td><td class="amt"></td></tr>
+                    <tr><td class="credit-cell">現金</td><td class="amt"></td><td class="amt">20,500</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `
+        },
+        {
+          step: "第六步：隨堂互動練習（即時確認理解）",
+          practiceId: "ch4_p1"
+        },
+        {
+          step: "第七步：考試重點與常見陷阱（含進貨折扣隱含年利率）",
+          html: `
+            <div class="callout callout-info">
+              <span class="tag tag-tip">【考試解題技巧】</span><strong>進貨折扣隱含年利率換算：</strong><br>
+              面對「1/10, n/30」（放棄折扣多延 20 天付款，多付 1% 成本），分母本金必須是<strong>扣除折扣後的淨額（99%）</strong>：<br>
+              <div class="formula-box">隱含年利率 = [ 1% / (1 - 1%) ] × [ 365 / (30 - 10) ] = (0.01 / 0.99) × (365 / 20) ≈ 18.43%</div>
+            </div>
+            <div class="callout callout-trap">
+              <span class="tag tag-trap">【常見陷阱】</span>毛利率法中「銷貨運費」屬營業費用（推銷費用），不可從銷貨收入扣除；若題目已給「可供銷售商品總額」，不可再重複加減進貨運費與進貨折扣。
+            </div>
+          `
+        }
+      ]
+    },
+    {
+      id: "ch5",
+      num: "第五章",
+      title: "不動產、廠房及設備 (PPE)、折舊變更、減損與錯誤更正 (EAS 4)",
+      subtitle: "資本化條件、SYD 跨年拆段、DDB 不扣殘值、估計變動推延與減損迴轉上限",
+      steps: [
+        {
+          step: "第一步：觀念是什麼（基本定義與資本化條件）",
+          html: `
+            <p><span class="tag tag-theory">【學理解釋】</span><strong>不動產、廠房及設備（PPE）</strong>指用於營業上且耐用年限超過一年之有形資產。</p>
+            <ul style="margin-left:20px; margin-top:6px;">
+              <li><strong>應資本化計入成本：</strong>達「預定可使用狀態前」之一切合理且必要支出——成交價淨額（扣商業折扣與現金折扣）、進貨運費、運送保險費、安裝試車費、依法負有義務之未來除役成本折現值。</li>
+              <li><strong>不得資本化（認列當期費用）：</strong>人員操作訓練費、運送途中因人為碰撞之修理費、拆除舊機器之支出。</li>
+              <li><strong>可回收金額：</strong>「公允價值減處分成本」與「使用價值」兩者中的<strong>較高者</strong>。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第二步：為什麼折舊變更不追溯？估計變動 vs. 前期錯誤更正 (EAS 4)",
+          html: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>類型</th><th>範例</th><th>會計處理原則（EAS 4）</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>會計估計變動</strong></td><td>耐用年限延長/縮短、殘值改變、折舊方法變更（如 SYD 改 DDB）</td><td><strong>推延適用法</strong>：以變更當年初之未折減帳面金額為基礎計算未來折舊，不重編以前年度報表。</td></tr>
+                  <tr><td><strong>前期錯誤更正</strong></td><td>將應資本化之機器設備誤記為當期費用、前期存貨盤點錯誤</td><td><strong>追溯重編法</strong>：調整期初保留盈餘（存貨錯誤兩期自動抵銷；資本支出誤記費用在未報廢前不會自動抵銷）。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第三步：相關會計科目及折舊公式",
+          html: `
+            <p><strong>核心科目：</strong>借方：機器設備、折舊費用、減損損失；資產減項（貸餘）：累計折舊、累計減損。</p>
+            <div class="formula-box">
+              年數合計法 (SYD) 年折舊 = (成本 - 殘值) × [ 剩餘耐用年數 / (N(N+1)/2) ]<br>
+              雙倍餘額遞減法 (DDB) 年折舊 = 期初帳面金額 × (2 / N)　（過程不減殘值，惟最後帳面不得低於殘值）
+            </div>
+          `
+        },
+        {
+          step: "第四步：完整一條龍範例（112 年記帳士申論第一題—甲公司）",
+          html: `
+            <p><strong>題目情境：</strong>甲公司 X3/7/1 進口機器定價 $600,000，按 95 折成交，付款條件「2/10, n/30」於 7/10 付清。另付運費 $10,000、運送保險費 $8,000、安裝試車費 $8,000、人員訓練費 $1,400、運送碰撞修理費 $3,000、拆除舊機器支出 $6,000。估計耐用年限 8 年，殘值 $20,000，採 SYD。X5 年初估計殘值改為 $40,000，延長年限 1 年（自 X5 年初起剩餘耐用年限為 7.5 年），改採 DDB。X6 年底減損測試：公允價值 $230,000，處分成本 $30,000，使用價值 $180,000。</p>
+          `
+        },
+        {
+          step: "第五步：逐步展示計算過程（四步驟一條龍）",
+          html: `
+            <div class="calc-step">
+              <strong>步驟 1：計算原始入帳成本</strong><br>
+              7/10 在 10 天折扣期內付清，享 2% 現金折扣；剔除訓練費 $1,400、碰撞修理費 $3,000、拆舊機 $6,000。<br>
+              成交價淨額 = 600,000 × 0.95 × (1 - 0.02) = $558,600<br>
+              機器入帳成本 = 558,600 + 10,000 + 8,000 + 8,000 = <strong>$584,600</strong>
+            </div>
+            <div class="calc-step">
+              <strong>步驟 2：計算 X3 年及 X4 年折舊（SYD 跨年度比例拆段）</strong><br>
+              年數合計 = 8×9/2 = 36；應折舊總額 = 584,600 - 20,000 = $564,600。<br>
+              X3 年折舊（7/1~12/31 半年）= 564,600 × (8/36) × (6/12) = <strong>$62,733</strong><br>
+              X4 年折舊（第 1 年後半 + 第 2 年前半）= 564,600 × [(8/36)×(6/12) + (7/36)×(6/12)] = 564,600 × (7.5/36) = <strong>$117,625</strong><br>
+              X5 年初帳面金額 = 584,600 - (62,733 + 117,625) = <strong>$404,242</strong>
+            </div>
+            <div class="calc-step">
+              <strong>步驟 3：計算 X5 年及 X6 年折舊（推延適用 DDB，不減殘值）</strong><br>
+              剩餘年限 7.5 年，DDB 折舊率 = 2 / 7.5。<br>
+              X5 年折舊 = 404,242 × (2 / 7.5) = <strong>$107,798</strong> → X5 底帳面 = 404,242 - 107,798 = $296,444<br>
+              X6 年折舊 = 296,444 × (2 / 7.5) = <strong>$79,052</strong> → X6 底減損前帳面 = 296,444 - 79,052 = <strong>$217,392</strong>
+            </div>
+            <div class="calc-step">
+              <strong>步驟 4：X6 年底減損測試</strong><br>
+              公允價值減處分成本 = 230,000 - 30,000 = $200,000；使用價值 = $180,000。<br>
+              可回收金額 = max(200,000, 180,000) = <strong>$200,000</strong>。<br>
+              減損損失 = 217,392 - 200,000 = <strong>$17,392</strong>。
+            </div>
+          `
+        },
+        {
+          step: "第六步：隨堂互動練習（即時確認理解）",
+          practiceId: "ch5_p1"
+        },
+        {
+          step: "第七步：考試重點與減損迴轉上限陷阱",
+          html: `
+            <div class="callout callout-trap">
+              <span class="tag tag-trap">【114 年測驗題必考陷阱】</span><strong>減損迴轉的上限限制：</strong><br>
+              資產認列減損後若可回收金額回升，迴轉後之帳面金額<strong>不得超過「假設當初未認列減損時，該資產於迴轉日應有的帳面金額」</strong>。<br>
+              <em>範例：</em>機器原成本 $800,000、10 年直線法每年折舊 $80,000，X6 年底未減損應有帳面金額上限為 <strong>$320,000</strong>；即使可回收金額高達 $380,000，減損後帳面金額 $300,000 最多只能迴轉至 $320,000，故迴轉利益為 <strong>$20,000</strong>（而非 $80,000）。
+            </div>
+          `
+        }
+      ]
+    },
+    {
+      id: "ch6",
+      num: "第六章",
+      title: "金融工具 (EAS 15)、公司債贖回與財務比率分析",
+      subtitle: "EAS 15 修訂、公司債贖回損益、五大財務比率、文獻口徑差異與配分權重",
+      steps: [
+        {
+          step: "第一步：觀念是什麼（EAS 15 與財務比率定義）",
+          html: `
+            <ul style="margin-left:20px;">
+              <li><span class="tag tag-eas">【EAS 15 第二次修訂】</span>自 112 年 1 月 1 日起適用，依經營模式及合約現金流量特性（SPPI 測試）將金融資產分為三大類：<strong>按攤銷後成本衡量（AC）</strong>、<strong>透過其他綜合損益按公允價值衡量（FVOCI）</strong>、<strong>透過損益按公允價值衡量（FVTPL）</strong>。主合約屬 EAS 15 範圍之混合合約，應以整體合約適用分類，無須分拆嵌入式衍生工具。</li>
+              <li><span class="tag tag-theory">【學理解釋】</span><strong>財務比率分析：</strong>透過資產負債表、綜合損益表與現金流量表數據，評估企業在<strong>財務結構、償債能力、經營效率、獲利能力及現金流量</strong>五個面向的體質表現。</li>
+            </ul>
+          `
+        },
+        {
+          step: "第二步：實務應用情境與公司債提前贖回原則",
+          html: `
+            <div class="callout callout-info">
+              <strong>🏢 實務應用（PassBiz & 帆軟）：</strong>企業收購（M&A）買方與銀行授信會透過 10 項核心比率進行體質健檢——例如速動比率低於 1 倍代表不賣存貨無法還短債，須追問存貨是否滯銷；若 ROE 高但負債比率達 60%，須確認獲利是否來自高槓桿而非本業競爭力。
+            </div>
+            <p style="margin-top:10px;"><strong>公司債提前收回損益（114 年測驗題第 16 題）：</strong>計算提前贖回公司債損益時，僅需比較<strong>「贖回價格」</strong>與<strong>「贖回當日的公司債攤銷後成本」</strong>，<strong>不需將應付利息混入贖回損益中</strong>。</p>
+          `
+        },
+        {
+          step: "第三步：易混淆比率對照與核心公式",
+          html: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>易混淆組別</th><th>核心差異比較</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>營業週期 vs. 現金轉換週期 (CCC)</strong></td><td>營業週期 = 存貨週轉天數 + 應收帳款週轉天數（只加不減）；<br>現金轉換週期（淨營業週期）= 存貨週轉天數 + 應收帳款週轉天數 <strong>－ 應付帳款週轉天數</strong>。</td></tr>
+                  <tr><td><strong>流動比率 vs. 速動比率</strong></td><td>速動比率分子須剔除變現性較差的<strong>「存貨」與「預付費用」</strong>。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          step: "第四步：完整實際範例（PassBiz 貿易商案例，單位：萬元）",
+          html: `
+            <p><strong>已知財報數據（萬元）：</strong>流動資產 1,800（含存貨 700、預付款 100、期末應收帳款 600、期初應收帳款 500）、資產總額 3,000、流動負債 1,200、負債總額 1,800、股東權益（期初 1,100、期末 1,200）、營業收入 6,000、營業成本 4,200、營業利益（EBIT）450、利息費用 50、稅前淨利 400、稅後淨利 320、期初存貨 650。</p>
+          `
+        },
+        {
+          step: "第五步：逐步展示各項財務比率與營業週期計算",
+          html: `
+            <div class="calc-step">
+              1. <strong>流動比率</strong> = 1,800 ÷ 1,200 = <strong>1.5 倍</strong><br>
+              2. <strong>速動比率</strong> = (1,800 - 700 - 100) ÷ 1,200 = 1,000 ÷ 1,200 ≈ <strong>0.83 倍</strong><br>
+              3. <strong>負債比率</strong> = 1,800 ÷ 3,000 = <strong>60%</strong><br>
+              4. <strong>利息保障倍數</strong> = (400 + 50) ÷ 50 = <strong>9 倍</strong>
+            </div>
+            <div class="calc-step">
+              5. <strong>平均應收帳款</strong> = (500 + 600) / 2 = 550 → <strong>應收帳款週轉率</strong> = 6,000 / 550 ≈ <strong>10.9 次</strong> → <strong>平均收現天數</strong> = 365 / 10.9 ≈ <strong>33 天</strong><br>
+              6. <strong>平均存貨</strong> = (650 + 700) / 2 = 675 → <strong>存貨週轉率</strong> = 4,200 / 675 ≈ <strong>6.2 次</strong> → <strong>平均售貨天數</strong> = 365 / 6.2 ≈ <strong>59 天</strong><br>
+              7. <strong>營業週期</strong> = 59 + 33 = <strong>92 天</strong>
+            </div>
+          `
+        },
+        {
+          step: "第六步：隨堂互動練習（即時確認理解）",
+          practiceId: "ch6_p1"
+        },
+        {
+          step: "第七步：不同文獻觀點差異、歷屆配分權重與資料來源總表",
+          html: `
+            <div class="callout callout-diff">
+              <span class="tag tag-diff">【文獻/準則差異】</span><strong>不同教科書與實務文獻之四大口徑差異：</strong>
+              <ol style="margin-left:18px; margin-top:6px;">
+                <li><strong>應收帳款週轉率分母（總額 vs. 淨額）：</strong>學理上應採「平均應收帳款總額」（避免扣除備抵呆帳使分母變小、週轉率虛增）；但實務與我國國考標準詳解（如高點臺東公司）多採<strong>「平均應收帳款淨額」</strong>。</li>
+                <li><strong>週轉天數基準（365 天 vs. 360 天）：</strong>標準公式採 365 天，但部分考題（如花蓮公司、100 年普考甲公司）為計算方便會註明<strong>「一年以 360 天計」</strong>。</li>
+                <li><strong>財務比率分類架構：</strong>周國華老師講義分 4 類；Bznk 依公開資訊觀測站分 5 大面向（加現金流量）；帆軟將流動性獨立並納入成長性與市場評價。</li>
+                <li><strong>長期資金占固定資產比率科目名稱：</strong>周國華舊稱「(股東權益淨額+長期負債)/固定資產淨額」；Bznk 現行上市櫃財報稱「(權益總額+非流動負債)÷不動產、廠房及設備淨額×100%」。</li>
+              </ol>
+            </div>
+            <p style="margin-top:12px;"><strong>📊 記帳士歷屆配分權重（110~114 年統計）：</strong></p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>章節模組</th><th>平均配分比重</th><th>必考核心觀念</th></tr></thead>
+                <tbody>
+                  <tr><td>不動產、廠房及設備與投資性不動產</td><td><strong>18.17%</strong></td><td>資本化判定、SYD/DDB、估計變動推延、減損與迴轉上限</td></tr>
+                  <tr><td>存貨</td><td><strong>14.67%</strong></td><td>FIFO/平均法、跨期存貨錯誤、LCNRV、毛利率法、傳統零售價法</td></tr>
+                  <tr><td>公司會計與權益</td><td><strong>9.17%</strong></td><td>庫藏股成本法、現金/股票股利、EPS 加權平均股數</td></tr>
+                  <tr><td>現金流量表</td><td><strong>8.67%</strong></td><td>直接法收付現、間接法調節營業活動現金流量</td></tr>
+                  <tr><td>金融資產 / 證券投資</td><td><strong>7.33%</strong></td><td>EAS 15 分類（AC、FVTPL、FVOCI）、評價與處分損益</td></tr>
+                  <tr><td>現金及銀行存款調節表</td><td><strong>6.67%</strong></td><td>雙欄式調節表推算正確餘額、銀行端/公司端判定、調整分錄</td></tr>
+                  <tr><td>合夥會計與製造業會計</td><td><strong>每年固定必考</strong></td><td>合夥損益分配與入退夥；製成品成本明細表</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:12px;"><strong>📚 教材原始資料來源總表（16 頁文獻出處）：</strong></p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>教材單元</th><th>原始文獻與出處標註</th></tr></thead>
+                <tbody>
+                  <tr><td>考試制度與配分</td><td>《記帳士專業考試「會計學概要」歷屆試題解析與高頻考點全景研究報告》；考選部命題大綱；公職王、高點會計網。</td></tr>
+                  <tr><td>EAS 差異與過渡</td><td>《企業會計準則公報宣導-差異分析及過渡規定說明》；Crowe《EAS 15 第二次修訂》；EAS 2/4/12/15 條文。</td></tr>
+                  <tr><td>銀行調節表</td><td>Bznk《銀行調節表怎麼做?》；107 年記帳士申論第三題(1)（綠湖公司）、測驗第 1 題（丁公司）。</td></tr>
+                  <tr><td>應收款項與貼現</td><td>向日葵《應收款項》；高點徐樂《會計學概要》頁 2-28~29、2-44~46（花蓮公司、臺東公司）。</td></tr>
+                  <tr><td>存貨、PPE 與生物資產</td><td>112 年申論第一題（甲公司）；107 年申論第一題；114 年申論第一題（甲農場）、第二題（甲公司）、測驗第 12 & 16 題。</td></tr>
+                  <tr><td>財務比率分析</td><td>《財務報表分析》CH19（範例二、十二、十三、二十四、二十五）；周國華老師講義；PassBiz、Bznk、帆軟。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        }
+      ]
+    }
+  ],
+
+  // 隨堂練習（模組一第六步）
+  inlinePractices: {
+    ch1_p1: {
+      id: "ch1_p1", chapter: "第一章",
+      q: "某公司流動比率為 2:1，下列哪一項交易會使該公司的流動比率「下降」？",
+      options: ["(A) 宣告 5% 股票股利", "(B) 收到客戶償還短期欠款", "(C) 以現金清償短期負債", "(D) 賒購商品"],
+      ans: 3,
+      exp: "賒購商品使存貨（流動資產）與應付帳款（流動負債）同額增加。因原比率 2:1 大於 1，分子分母同增相同正數會使比率下降。"
+    },
+    ch2_p1: {
+      id: "ch2_p1", chapter: "第二章",
+      q: "編製銀行存款調節表時，下列哪一項差異「不需要」在公司帳簿上補做調整分錄？",
+      options: ["(A) 銀行代收票據 $22,000", "(B) 客戶存款不足退票 (NSF) $56,000", "(C) 月底在途存款 $30,000 與未兌現支票 $20,000", "(D) 支付供應商支票 $3,600 公司帳上誤記為 $6,300"],
+      ans: 2,
+      exp: "在途存款與未兌現支票屬於銀行端的時間差，公司先前已正確入帳，因此絕對不可在公司帳上重複做調整分錄。"
+    },
+    ch3_p1: {
+      id: "ch3_p1", chapter: "第三章",
+      q: "在備抵法下，當公司確定某一筆應收帳款無法收回而予以「沖銷」時，對流動比率與速動比率之影響為何？",
+      options: ["(A) 兩者皆下降", "(B) 兩者皆上升", "(C) 兩者皆不變", "(D) 流動比率不變、速動比率下降"],
+      ans: 2,
+      exp: "沖銷呆帳分錄為「借：備抵呆帳 / 貸：應收帳款」，應收帳款總額與備抵呆帳（減項）同額減少，應收帳款淨額完全不變，故流動比率與速動比率均維持不變。"
+    },
+    ch4_p1: {
+      id: "ch4_p1", chapter: "第四章",
+      q: "依據 EAS 5 觀念，在考慮淨變現價值之前，下列哪一種存貨成本公式能提供期末存貨評價「最攸關」的資訊？",
+      options: ["(A) 先進先出法 (FIFO)", "(B) 加權平均法（定期盤存制）", "(C) 移動平均法（永續盤存制）", "(D) 只要一致使用，任何方法皆無差異"],
+      ans: 0,
+      exp: "在先進先出法 (FIFO) 下，期末留在帳上的存貨屬於「最近期購入」的存貨，其成本最接近期末市價，因此提供最攸關的期末存貨評價資訊（114 年記帳士測驗第 12 題）。"
+    },
+    ch5_p1: {
+      id: "ch5_p1", chapter: "第五章",
+      q: "機器原成本 $800,000、10 年直線法無殘值（每年折舊 $80,000）。X6 年底未減損應有帳面金額為 $320,000，減損後帳面金額為 $300,000，若 X6 年底可回收金額回升至 $380,000，則可認列之減損迴轉利益為何？",
+      options: ["(A) $80,000", "(B) $60,000", "(C) $20,000", "(D) $0"],
+      ans: 2,
+      exp: "減損迴轉後帳面金額不得超過「假設當初未認列減損時之應有帳面金額」$320,000，因此最多由 $300,000 迴轉至 $320,000，迴轉利益上限為 $20,000。"
+    },
+    ch6_p1: {
+      id: "ch6_p1", chapter: "第六章",
+      q: "下列關於營業週期與財務比率之敘述，何者正確？",
+      options: ["(A) 營業週期 = 存貨週轉天數 + 應收帳款週轉天數 - 應付帳款週轉天數", "(B) 若正常營業週期無法明確辨認，依 EAS 2 應假定為 6 個月", "(C) 計算存貨週轉率時，分子應使用銷貨收入", "(D) 計算利息保障倍數時，分子應採用稅前息前利益 (EBIT)"],
+      ans: 3,
+      exp: "(A) 減去應付帳款天數為現金轉換週期 (CCC)；(B) EAS 2 §31 規定假定為 12 個月；(C) 存貨週轉率分子應為「銷貨成本」；(D) 利息保障倍數 = EBIT ÷ 利息費用，正確。"
+    }
+  },
+
+  // 2. 模組二：14 個核心公式卡片
+  formulas: [
+    {
+      cat: "銀行調節", name: "雙欄式銀行調節表（銀行端）",
+      math: "調整後銀行餘額 = 對帳單餘額 + 在途存款 - 未兌現支票 ± 銀行端錯誤",
+      vars: "在途存款：公司已存銀行未入帳；未兌現支票：公司已開收款人未兌領。",
+      cond: "月底核對銀行對帳單與公司帳簿餘額時適用。",
+      logic: "將銀行尚未得知的時間差與銀行記帳錯誤調整完畢，還原銀行端應有之真實餘額。",
+      example: "綠湖公司：100,000 + 30,000 + 50,000(止付誤付) - 15,000 - 5,000 = $160,000。",
+      trap: "銀行止付支票卻誤付（多扣錢）應「加回」銀行端，切勿誤減。"
+    },
+    {
+      cat: "銀行調節", name: "雙欄式銀行調節表（公司端）",
+      math: "調整後帳面餘額 = 公司帳面餘額 + 銀行代收及利息 - 手續費 - 退票(NSF) ± 公司端錯誤",
+      vars: "NSF：客戶存款不足退票；調整後帳面餘額必須等於調整後銀行餘額。",
+      cond: "公司端所有調節項目皆須補做調整分錄。",
+      logic: "將銀行已代辦但公司尚未入帳之交易補登，使公司帳面與真實現金一致。",
+      example: "綠湖公司：200,000 + 22,000 - 4,000 - 2,000 - X = 160,000 ⇒ X = $56,000。",
+      trap: "切勿將「在途存款」與「未兌現支票」放進公司端調整。"
+    },
+    {
+      cat: "應收與票據", name: "備抵呆帳提列（資產負債表觀點）",
+      math: "當期應提列呆帳費用 = 期末應有備抵呆帳貸餘 - 調整前備抵貸餘（若為借餘則改用＋號）",
+      vars: "期末應有貸餘 = Σ(各帳齡區間應收帳款 × 該區間估計壞帳率)。",
+      cond: "適用於應收帳款餘額百分比法與帳齡分析法。",
+      logic: "先決定期末資產負債表應保留之備抵餘額，再與調整前餘額比對倒推當期費用。",
+      example: "臺東公司：調整前借餘 $400，期末應有貸餘 $5,600 ⇒ 呆帳費用 = 5,600 + 400 = $6,000。",
+      trap: "調整前為「借餘」時忘記改用加法，誤算成 5,600 - 400 = 5,200。"
+    },
+    {
+      cat: "應收與票據", name: "應收票據貼現可得現金與貼現損益",
+      math: "到期值 = 面額 × (1 + 票面利率 × 票據期間) ； 貼現息 = 到期值 × 貼現率 × 貼現期間 ； 得現 = 到期值 - 貼現息",
+      vars: "貼現期間 = 貼現日至到期日之剩餘期間；帳面金額 = 面額 + 至貼現日應計利息。",
+      cond: "企業持未到期票據向銀行貼現融資時適用（注意題目註明 365 或 360 天）。",
+      logic: "銀行按到期值預扣剩餘期間之貼現息後撥款；得現與貼現日帳面金額之差額即為貼現損益。",
+      example: "花蓮公司：到期值 153,750，貼現息 2,870，得現 150,880；帳面 151,250 ⇒ 貼現損失 $370。",
+      trap: "貼現息誤以「票據面額」計算（正確應以「到期值」計算）。"
+    },
+    {
+      cat: "存貨與折扣", name: "傳統零售價法（LCNRV 零售價法）",
+      math: "成本率 = (期初成本 + 進貨淨成本) ÷ (期初零售價 + 進貨零售價 + 淨加價) ； 期末存貨成本 = 期末存貨零售價 × 成本率",
+      vars: "期末存貨零售價 = (期初零售價 + 進貨零售價 + 淨加價 - 淨減價) - 銷貨淨額。",
+      cond: "零售業估算期末存貨成本且欲符合穩健原則時適用。",
+      logic: "計算成本率時分母僅加淨加價、不扣淨減價，刻意使成本率偏低以符合成本與 NRV 孰低精神。",
+      example: "分母不扣淨減價算出較低成本率，再乘以已扣除淨減價與銷貨淨額之期末零售價。",
+      trap: "計算「期末零售價」時忘記扣除淨減價，或在計算「成本率」時誤扣淨減價。"
+    },
+    {
+      cat: "存貨與折扣", name: "毛利率法估計期末存貨",
+      math: "估計銷貨成本 = 銷貨淨額 × (1 - 毛利率) ； 估計期末存貨 = 可供銷售商品總額 - 估計銷貨成本",
+      vars: "銷貨淨額 = 銷貨總額 - 銷貨退回與折讓 - 銷貨折扣（不含銷貨運費）。",
+      cond: "期中報表估算或火災存貨損失估算時適用。",
+      logic: "利用歷史平均毛利率反推銷貨成本，再自可供銷售商品中扣除即得期末存貨。",
+      example: "丙公司：銷貨淨額 480,000 × (1-25%) = 360,000；期末存貨 = 650,000 - 360,000 = $290,000。",
+      trap: "誤將「銷貨運費」自銷貨收入扣除，或重複加減已包含於可供銷售總額內的進貨運費。"
+    },
+    {
+      cat: "存貨與折扣", name: "進貨折扣隱含年利率",
+      math: "隱含年利率 = [ 折扣率 ÷ (1 - 折扣率) ] × [ 365 ÷ (信用期間 - 折扣期間) ]",
+      vars: "例如「1/10, n/30」：折扣率 1%，信用期間 30 天，折扣期間 10 天。",
+      cond: "評估是否放棄現金折扣、轉向銀行借款付款之決策分析。",
+      logic: "放棄折扣等於借入「扣除折扣後的淨額」來延後付款，故分母必須是 (1 - 折扣率)。",
+      example: "1/10, n/30：(0.01 / 0.99) × (365 / 20) ≈ 18.43%。",
+      trap: "分母誤用 100%（1%）而非 99%（1 - 1%）。"
+    },
+    {
+      cat: "折舊與減損", name: "年數合計法 (SYD) 折舊",
+      math: "年折舊 = (成本 - 殘值) × [ 剩餘耐用年數 ÷ (N(N+1)/2) ]",
+      vars: "N：估計耐用年數；N(N+1)/2 為年數合計分母。",
+      cond: "適用於前期效益較高之加速折舊情境。",
+      logic: "隨使用年度增加，折舊權數逐年遞減。",
+      example: "甲公司 8 年（分母 36）：X3 半年 = 564,600×(8/36)×(6/12) = $62,733；X4 = 564,600×(7.5/36) = $117,625。",
+      trap: "年中取得資產時，次年忘記將折舊權數拆成前後兩段比例計算。"
+    },
+    {
+      cat: "折舊與減損", name: "雙倍餘額遞減法 (DDB) 折舊",
+      math: "年折舊 = 期初帳面金額 × (2 ÷ N)",
+      vars: "期初帳面金額 = 成本 - 累計折舊；N 為（剩餘）耐用年限。",
+      cond: "加速折舊法，常用於估計變動後之推延適用。",
+      logic: "以直線法兩倍的折舊率乘以期初帳面金額，最後一年再調整使帳面金額不低於殘值。",
+      example: "甲公司 X5 剩 7.5 年：404,242 × (2/7.5) = $107,798；X6 = 296,444 × (2/7.5) = $79,052。",
+      trap: "第一年或變更當年就先扣除殘值（錯誤！DDB 過程不減殘值）。"
+    },
+    {
+      cat: "償債與結構", name: "流動比率與速動比率",
+      math: "流動比率 = 流動資產 ÷ 流動負債 ； 速動比率 = (流動資產 - 存貨 - 預付費用) ÷ 流動負債",
+      vars: "速動資產僅包含現金、短期投資、應收款項等高變現性資產。",
+      cond: "衡量企業短期償債能力（酸性測試）。",
+      logic: "剔除變現慢的存貨與無法變現的預付費用，檢驗最嚴苛的短期還款能力。",
+      example: "PassBiz 貿易商：流動比率 = 1,800/1,200 = 1.5 倍；速動比率 = (1,800-700-100)/1,200 ≈ 0.83 倍。",
+      trap: "速動比率忘記扣除「預付費用」，或誤以為沖銷壞帳會使比率下降。"
+    },
+    {
+      cat: "償債與結構", name: "利息保障倍數",
+      math: "利息保障倍數 = 稅前息前利益 (EBIT) ÷ 利息費用 = (稅後淨利 + 所得稅費用 + 利息費用) ÷ 利息費用",
+      vars: "EBIT：Earnings Before Interest and Taxes。",
+      cond: "衡量企業長期償債能力與支付利息之安全邊際。",
+      logic: "利息費用可抵稅，因此必須以未扣稅、未扣息前的營業獲利來衡量付息能力。",
+      example: "PassBiz 貿易商：(400 + 50) ÷ 50 = 9 倍；104 年甲公司：(3,750,000 + I) / I = 11 ⇒ I = $375,000。",
+      trap: "分子直接代入「稅後淨利」，忘記加回所得稅費用與利息費用還原為 EBIT。"
+    },
+    {
+      cat: "經營與獲利", name: "存貨週轉率與平均售貨天數",
+      math: "存貨週轉率 = 銷貨成本 ÷ 平均存貨 ； 平均售貨天數 = 365 (或 360) ÷ 存貨週轉率",
+      vars: "平均存貨 = (期初存貨 + 期末存貨) ÷ 2。",
+      cond: "評估存貨銷售速度與有無滯銷風險。",
+      logic: "存貨以成本入帳，故分子必須配對同為成本基礎的「銷貨成本」。",
+      example: "PassBiz 貿易商：4,200 / 675 ≈ 6.2 次；365 / 6.2 ≈ 59 天。",
+      trap: "分子誤用「銷貨收入」（正確應為「銷貨成本」）。"
+    },
+    {
+      cat: "經營與獲利", name: "應收帳款週轉率與營業週期",
+      math: "應收帳款週轉率 = 營業收入(或賒銷)淨額 ÷ 平均應收帳款淨額 ； 營業週期 = 平均售貨天數 + 平均收現天數",
+      vars: "平均收現天數 = 365 (或 360) ÷ 應收帳款週轉率。",
+      cond: "衡量企業從買進存貨到賣出並收回現金所需的總天數。",
+      logic: "營業週期只加不減；若再減去「應付帳款週轉天數」則稱為現金轉換週期 (CCC)。",
+      example: "PassBiz 貿易商：6,000 / 550 ≈ 10.9 次 (33 天)；營業週期 = 59 + 33 = 92 天。",
+      trap: "混淆營業週期與現金轉換週期，或未注意題目括弧註明一年以 360 天計。"
+    },
+    {
+      cat: "經營與獲利", name: "股東權益報酬率 (ROE) 與每股盈餘 (EPS)",
+      math: "ROE = (稅後淨利 ÷ 平均股東權益) × 100% ； EPS = (稅後淨利 - 特別股股利) ÷ 普通股加權平均流通在外股數",
+      vars: "平均股東權益 = (期初權益 + 期末權益) ÷ 2。",
+      cond: "衡量企業為股東創造獲利之能力。",
+      logic: "EPS 專屬普通股股東，故分子須先扣除特別股股利。",
+      example: "高 ROE 若伴隨 60% 高負債比率，須檢視是否為財務槓桿所致。",
+      trap: "計算 EPS 時忘記扣除特別股股利，或未使用「加權平均」流通在外股數。"
+    }
+  ],
+
+  // 3. 模組三：6 題會計分錄實戰題（完全來自教材）
+  journalProblems: [
+    {
+      id: "je1", chapter: "第二章", source: "107 年記帳士申論第三題 (1) — 綠湖公司",
+      title: "綠湖公司銀行調節表調整分錄（彙總或分列皆可）",
+      desc: "綠湖公司 12 月底核對銀行對帳單後，發現屬於公司端應調整項目為：(1) 銀行代收票據 $22,000；(2) 銀行代付利息費用 $4,000 及手續費 $2,000；(3) 客戶存款不足退票 (NSF) $56,000。（另在途存款 $30,000 與未兌現支票 $20,000 屬銀行端）。請編製公司端調整分錄（可將現金合併為淨額貸記 $40,000，或分三筆填寫皆自動判對）。",
+      accounts: ["現金（銀行存款）", "應收帳款", "應收票據", "利息費用", "手續費", "應付帳款", "利息收入"],
+      solutions: [
+        // 接受彙總分錄
+        [
+          { side: "D", acc: "利息費用", amt: 4000 },
+          { side: "D", acc: "手續費", amt: 2000 },
+          { side: "D", acc: "應收帳款", amt: 56000 },
+          { side: "C", acc: "應收票據", amt: 22000 },
+          { side: "C", acc: "現金（銀行存款）", amt: 40000 }
+        ],
+        // 也接受未互抵之分列合併寫法
+        [
+          { side: "D", acc: "現金（銀行存款）", amt: 22000 },
+          { side: "D", acc: "利息費用", amt: 4000 },
+          { side: "D", acc: "手續費", amt: 2000 },
+          { side: "D", acc: "應收帳款", amt: 56000 },
+          { side: "C", acc: "應收票據", amt: 22000 },
+          { side: "C", acc: "現金（銀行存款）", amt: 6000 },
+          { side: "C", acc: "現金（銀行存款）", amt: 56000 }
+        ]
+      ],
+      displaySol: [
+        { side: "D", acc: "現金（銀行存款）", amt: 22000, note: "銀行代收票據使現金增加" },
+        { side: "C", acc: "應收票據", amt: 22000, note: "票據已兌現沖銷" },
+        { side: "D", acc: "利息費用", amt: 4000, note: "銀行代付利息認列費用" },
+        { side: "D", acc: "手續費", amt: 2000, note: "銀行扣繳手續費" },
+        { side: "C", acc: "現金（銀行存款）", amt: 6000, note: "銀行帳戶扣款" },
+        { side: "D", acc: "應收帳款", amt: 56000, note: "退票恢復對客戶之債權" },
+        { side: "C", acc: "現金（銀行存款）", amt: 56000, note: "退票使帳上現金減少（現金淨減少 $40,000）" }
+      ],
+      exp: "在途存款與未兌現支票屬銀行端時間差，公司不作分錄。公司端三筆分錄彙總後，現金淨減少 = +22,000 - 6,000 - 56,000 = -$40,000（貸記現金 $40,000）。"
+    },
+    {
+      id: "je2", chapter: "第二章", source: "107 年記帳士測驗題第 1 題 — 丁公司",
+      title: "丁公司銀行調節表彙總調整分錄",
+      desc: "丁公司 X3/7/31 核對銀行對帳單發現：未兌現支票 $50,000、銀行代收票據 $47,500、存款不足退票 $90,200、在途存款 $81,600、支付供應商支票 $3,600 帳上誤記為 $6,300。請寫出丁公司 7/31 必要之「彙總」調整分錄。",
+      accounts: ["現金（銀行存款）", "應收帳款", "應收票據", "應付帳款", "手續費", "利息收入"],
+      solutions: [
+        [
+          { side: "D", acc: "應收帳款", amt: 90200 },
+          { side: "C", acc: "應收票據", amt: 47500 },
+          { side: "C", acc: "應付帳款", amt: 2700 },
+          { side: "C", acc: "現金（銀行存款）", amt: 40000 }
+        ]
+      ],
+      displaySol: [
+        { side: "D", acc: "應收帳款", amt: 90200, note: "存款不足退票恢復債權" },
+        { side: "C", acc: "應收票據", amt: 47500, note: "銀行代收票據沖銷" },
+        { side: "C", acc: "應付帳款", amt: 2700, note: "支票 $3,600 誤記 $6,300，回沖多扣之 $2,700" },
+        { side: "C", acc: "現金（銀行存款）", amt: 40000, note: "現金淨影響 = +47,500 - 90,200 + 2,700 = -40,000" }
+      ],
+      exp: "未兌現支票與在途存款不做分錄。支票誤記多扣 $2,700 應借現金、貸應付帳款 $2,700；三筆彙總後現金淨貸記 $40,000。"
+    },
+    {
+      id: "je3", chapter: "第三章", source: "高點教材範例 — 臺東公司",
+      title: "臺東公司年底提列壞帳分錄（調整前借餘）",
+      desc: "臺東公司 X4 年初備抵呆帳貸餘 $4,400，年中沖銷呆帳 $5,600，收回已沖銷呆帳 $800，年底評估備抵呆帳應有貸餘為 $5,600。請作 X4 年底提列壞帳之調整分錄。",
+      accounts: ["壞帳費用", "備抵呆帳", "應收帳款", "現金（銀行存款）", "銷貨收入"],
+      solutions: [
+        [
+          { side: "D", acc: "壞帳費用", amt: 6000 },
+          { side: "C", acc: "備抵呆帳", amt: 6000 }
+        ]
+      ],
+      displaySol: [
+        { side: "D", acc: "壞帳費用", amt: 6000, note: "期末應有貸餘 5,600 + 調整前借餘 400 = 6,000" },
+        { side: "C", acc: "備抵呆帳", amt: 6000, note: "資產減項增加記貸方" }
+      ],
+      exp: "調整前備抵呆帳餘額 = 4,400 - 5,600 + 800 = -400（借餘 $400）。為使期末貸餘達 $5,600，須貸記備抵呆帳 5,600 + 400 = $6,000。"
+    },
+    {
+      id: "je4", chapter: "第三章", source: "向日葵《應收款項》題 2 — 台北公司",
+      title: "台北公司 89 年底提列壞帳分錄",
+      desc: "台北公司 88 年底應收帳款餘額 $2,000,000，備抵壞帳貸餘 $60,000（佔 3%）。89 年中賒銷 $5,000,000、收現 $4,700,000，另有 $70,000 帳款確定無法收回而沖銷（借：備抵壞帳 70,000 / 貸：應收帳款 70,000）。89 年底仍估計應收帳款中有 3% 無法收回。請作 89 年底「提列壞帳」分錄。",
+      accounts: ["壞帳費用", "備抵壞帳", "應收帳款", "銷貨收入", "現金（銀行存款）"],
+      solutions: [
+        [
+          { side: "D", acc: "壞帳費用", amt: 76900 },
+          { side: "C", acc: "備抵壞帳", amt: 76900 }
+        ]
+      ],
+      displaySol: [
+        { side: "D", acc: "壞帳費用", amt: 76900, note: "期末應有貸餘 66,900 + 調整前借餘 10,000" },
+        { side: "C", acc: "備抵壞帳", amt: 76900, note: "調整後備抵壞帳貸餘達 $66,900" }
+      ],
+      exp: "89 年底應收帳款 = 2,000,000 + 5,000,000 - 4,700,000 - 70,000 = $2,230,000；應有貸餘 = 2,230,000 × 3% = $66,900。調整前餘額 = 60,000 - 70,000 = -10,000（借餘），故應提列 66,900 + 10,000 = $76,900。"
+    },
+    {
+      id: "je5", chapter: "第三章", source: "高點教材範例 — 花蓮公司",
+      title: "花蓮公司應收票據貼現分錄（貼現損益法）",
+      desc: "花蓮公司 X3/6/1 收到面額 $150,000、6 個月期、年利率 5% 票據；8/1 已先補記應計利息 $1,250（借：應收利息 1,250 / 貸：利息收入 1,250），並於當日以貼現率 5.6%（一年以 360 天計）向銀行貼現。請以「貼現損益法」編製 8/1 貼現分錄。",
+      accounts: ["現金（銀行存款）", "票據貼現損失", "應收票據", "應收利息", "利息收入", "貼現應收票據"],
+      solutions: [
+        [
+          { side: "D", acc: "現金（銀行存款）", amt: 150880 },
+          { side: "D", acc: "票據貼現損失", amt: 370 },
+          { side: "C", acc: "應收票據", amt: 150000 },
+          { side: "C", acc: "應收利息", amt: 1250 }
+        ]
+      ],
+      displaySol: [
+        { side: "D", acc: "現金（銀行存款）", amt: 150880, note: "到期值 153,750 - 貼現息 2,870" },
+        { side: "D", acc: "票據貼現損失", amt: 370, note: "得現 150,880 - 帳面 151,250 = -370" },
+        { side: "C", acc: "應收票據", amt: 150000, note: "除列原票據面額" },
+        { side: "C", acc: "應收利息", amt: 1250, note: "除列已認列之應收利息" }
+      ],
+      exp: "到期值 = 150,000×(1+5%×6/12) = 153,750；貼現息 = 153,750×5.6%×(4/12) = 2,870；得現 = 150,880；帳面 = 151,250；貼現損失 = 370。"
+    },
+    {
+      id: "je6", chapter: "第四章", source: "114 年記帳士申論第一題 — 甲農場",
+      title: "甲農場購入蛋雞生物資產原始認列分錄 (EAS 30)",
+      desc: "甲農場 1 月初以 $20,000 購入蛋雞一批，支付運入運費 $500；當日市場公允價值為 $21,000，若立即出售須付運至市場運費 $300 及出售成本 $400。請依 EAS 30 編製購入當日之入帳分錄。",
+      accounts: ["生物資產", "原始認列生物資產損失", "原始認列生物資產利益", "現金（銀行存款）", "存貨", "運費"],
+      solutions: [
+        [
+          { side: "D", acc: "生物資產", amt: 20300 },
+          { side: "D", acc: "原始認列生物資產損失", amt: 200 },
+          { side: "C", acc: "現金（銀行存款）", amt: 20500 }
+        ]
+      ],
+      displaySol: [
+        { side: "D", acc: "生物資產", amt: 20300, note: "FVLCS = 21,000 - 300 - 400" },
+        { side: "D", acc: "原始認列生物資產損失", amt: 200, note: "FVLCS 20,300 - 付現 20,500 = -200" },
+        { side: "C", acc: "現金（銀行存款）", amt: 20500, note: "買價 20,000 + 運入運費 500" }
+      ],
+      exp: "依 EAS 30，生物資產原始認列按公允價值減出售成本 (FVLCS) 衡量，實際付現 $20,500 與 FVLCS $20,300 之差額 $200 直接認列當期損失。"
+    }
+  ],
+
+  // 4. 模組四：9 題互動計算題（含逐步揭示）
+  calcProblems: [
+    {
+      id: "c1", chapter: "第二章", source: "107 年記帳士申論第三題 (1) — 綠湖公司",
+      title: "銀行調節表倒推退票金額",
+      desc: "綠湖公司 12 月底帳載銀行存款餘額 $200,000，對帳單餘額 $100,000。核對發現：(1) 在途存款 $30,000；(2) 銀行代收票據 $22,000；(3) 銀行代付利息 $4,000 及手續費 $2,000；(4) 公司止付支票 $50,000 銀行誤付；(5) 未兌現支票 $15,000 及 $5,000；(6) 客戶存款不足退票 X。",
+      inputs: [
+        { key: "bal", label: "正確銀行存款餘額", unit: "元", ans: 160000, tol: 1 },
+        { key: "nsf", label: "存款不足退票金額 (X)", unit: "元", ans: 56000, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜計算調整後銀行餘額】對帳單餘額 100,000 ＋ 在途存款 30,000 ＋ 銀行止付誤付 50,000 － 未兌現支票 (15,000 + 5,000) = $160,000。",
+        "【步驟 2｜建立公司端等式】公司帳面 200,000 ＋ 銀行代收 22,000 － 代付利息 4,000 － 手續費 2,000 － 退票 X = 160,000。",
+        "【步驟 3｜解出未知數 X】216,000 - X = 160,000 ⇒ X = $56,000。"
+      ]
+    },
+    {
+      id: "c2", chapter: "第五章", source: "112 年記帳士申論第一題 — 甲公司",
+      title: "PPE 原始成本、SYD/DDB 估計變更與減損一條龍",
+      desc: "甲公司 X3/7/1 進口機器定價 $600,000，95 折，條件「2/10, n/30」於 7/10 付清；另付運費 $10,000、保險費 $8,000、安裝試車費 $8,000、訓練費 $1,400、碰撞修理費 $3,000、拆舊機 $6,000。耐用 8 年、殘值 $20,000、SYD。X5 初改殘值 $40,000、延長 1 年（剩 7.5 年）、改採 DDB。X6 底公允價值 $230,000、處分成本 $30,000、使用價值 $180,000。（允許 ±2 元四捨五入誤差）",
+      inputs: [
+        { key: "cost", label: "原始入帳成本", unit: "元", ans: 584600, tol: 2 },
+        { key: "d3", label: "X3 年折舊費用", unit: "元", ans: 62733, tol: 2 },
+        { key: "d4", label: "X4 年折舊費用", unit: "元", ans: 117625, tol: 2 },
+        { key: "d5", label: "X5 年折舊費用", unit: "元", ans: 107798, tol: 2 },
+        { key: "d6", label: "X6 年折舊費用", unit: "元", ans: 79052, tol: 2 },
+        { key: "imp", label: "X6 年底減損損失", unit: "元", ans: 17392, tol: 2 }
+      ],
+      steps: [
+        "【步驟 1｜原始成本】600,000 × 0.95 × 0.98 = 558,600；加運費 10,000 + 保險 8,000 + 安裝試車 8,000 = $584,600（剔除訓練、碰撞、拆舊機）。",
+        "【步驟 2｜X3 與 X4 年 SYD 折舊】應折舊額 = 584,600 - 20,000 = 564,600；分母 = 36。X3 = 564,600 × (8/36) × (6/12) = $62,733；X4 = 564,600 × (7.5/36) = $117,625。X5 初帳面 = 584,600 - 180,358 = $404,242。",
+        "【步驟 3｜X5 與 X6 年 DDB 折舊】折舊率 = 2/7.5（不減殘值）。X5 = 404,242 × (2/7.5) = $107,798（X5 底帳面 296,444）；X6 = 296,444 × (2/7.5) = $79,052（X6 底減損前帳面 217,392）。",
+        "【步驟 4｜X6 年底減損】公允價值減處分成本 = 230,000 - 30,000 = 200,000；可回收金額 = max(200,000, 180,000) = $200,000；減損損失 = 217,392 - 200,000 = $17,392。"
+      ]
+    },
+    {
+      id: "c3", chapter: "第四章", source: "107 年記帳士測驗題 — 丙公司",
+      title: "毛利率法估計期末存貨",
+      desc: "丙公司 X5 年度銷貨收入總額 $500,000，可供銷售商品總額 $650,000，銷貨折扣 $20,000，銷貨運費 $5,000，進貨運費 $10,000，進貨折扣 $30,000，平均毛利率為銷貨淨額的 25%。請以毛利率法估計 X5 年底存貨金額。",
+      inputs: [
+        { key: "inv", label: "估計 X5 年底存貨", unit: "元", ans: 290000, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜計算銷貨淨額】銷貨總額 500,000 － 銷貨折扣 20,000 = $480,000（銷貨運費屬營業費用不扣除）。",
+        "【步驟 2｜估計銷貨成本】480,000 × (1 - 25%) = $360,000。",
+        "【步驟 3｜估計期末存貨】可供銷售商品總額 650,000（已含進貨運費與進貨折扣）－ 360,000 = $290,000。"
+      ]
+    },
+    {
+      id: "c4", chapter: "第三章", source: "向日葵《應收款項》 — 大成公司",
+      title: "應收票據貼現率與實質年利率",
+      desc: "大成公司於 8 月 15 日持 7 月 15 日收取之年息 12%、90 天期票據 $200,000 向銀行貼現，得款 $200,850（依向日葵範例習慣，一個月以 30 天計）。求銀行貼現率及實質貼現年利率（%）。",
+      inputs: [
+        { key: "dr", label: "銀行貼現率", unit: "%", ans: 15, tol: 0.05 },
+        { key: "er", label: "實質貼現年利率", unit: "%", ans: 15.38, tol: 0.05 }
+      ],
+      steps: [
+        "【步驟 1｜計算到期值】200,000 + 200,000 × 12% × (3/12) = $206,000。",
+        "【步驟 2｜計算貼現息】206,000 - 200,850 = $5,150（剩餘貼現期間為 2 個月）。",
+        "【步驟 3｜反推銀行貼現率 i】206,000 × i × (2/12) = 5,150 ⇒ i = 15%。",
+        "【步驟 4｜計算實質貼現年利率】(5,150 ÷ 200,850) × (12/2) ≈ 15.38%。"
+      ]
+    },
+    {
+      id: "c5", chapter: "第六章", source: "PassBiz 貿易商案例（單位：萬元）",
+      title: "財務比率與營業週期綜合計算",
+      desc: "貿易商數據（萬元）：流動資產 1,800（含存貨 700、預付 100、期末應收 600、期初應收 500）、流動負債 1,200、營收 6,000、營業成本 4,200、稅前淨利 400、利息費用 50、期初存貨 650（一年以 365 天計，取小數點後兩位或整數天）。",
+      inputs: [
+        { key: "cr", label: "流動比率", unit: "倍", ans: 1.5, tol: 0.02 },
+        { key: "qr", label: "速動比率", unit: "倍", ans: 0.83, tol: 0.02 },
+        { key: "tie", label: "利息保障倍數", unit: "倍", ans: 9, tol: 0.05 },
+        { key: "oc", label: "營業週期", unit: "天", ans: 92, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜短期償債比率】流動比率 = 1,800 ÷ 1,200 = 1.5 倍；速動比率 = (1,800 - 700 - 100) ÷ 1,200 ≈ 0.83 倍。",
+        "【步驟 2｜利息保障倍數】EBIT = 400 + 50 = 450；利息保障倍數 = 450 ÷ 50 = 9 倍。",
+        "【步驟 3｜週轉率與天數】平均應收 = 550 → 週轉率 10.9 次 → 33 天；平均存貨 = 675 → 週轉率 6.2 次 → 59 天。",
+        "【步驟 4｜營業週期】59 天 + 33 天 = 92 天。"
+      ]
+    },
+    {
+      id: "c6", chapter: "第六章", source: "《財務報表分析》範例十三 — 丙公司",
+      title: "存貨週轉率反推銷貨收入",
+      desc: "丙公司 X8 年期初存貨為 $300,000，期末存貨餘額為期初存貨的 1.2 倍。當年度存貨週轉率為 8 次，毛利率均為 40%。求丙公司 X8 年度之銷貨收入。",
+      inputs: [
+        { key: "rev", label: "X8 年度銷貨收入", unit: "元", ans: 4400000, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜求平均存貨】期末存貨 = 300,000 × 1.2 = $360,000；平均存貨 = (300,000 + 360,000) ÷ 2 = $330,000。",
+        "【步驟 2｜反推銷貨成本】銷貨成本 = 平均存貨 330,000 × 8 次 = $2,640,000。",
+        "【步驟 3｜由毛利率反推銷貨收入】銷貨收入 = 2,640,000 ÷ (1 - 40%) = $4,400,000。"
+      ]
+    },
+    {
+      id: "c7", chapter: "第六章", source: "《財務報表分析》範例二十四 — 甲公司",
+      title: "營業週期與總資產週轉率綜合計算",
+      desc: "甲公司 X6/1/1 存貨 $40,000、應收帳款 $20,000。X6 年進貨 $201,000、進貨折讓 $5,000、進貨運費 $4,000、銷貨運費 $12,500。毛利率 30%，全部賒銷 $300,000。平均收款期間 36 天（一年以 360 天計），平均總資產 $240,000。",
+      inputs: [
+        { key: "tat", label: "總資產週轉率", unit: "次", ans: 1.25, tol: 0.02 },
+        { key: "ar", label: "期末應收帳款", unit: "元", ans: 40000, tol: 1 },
+        { key: "invd", label: "平均存貨銷售天數", unit: "天", ans: 60, tol: 1 },
+        { key: "oc", label: "營業週期", unit: "天", ans: 96, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜總資產週轉率】300,000 ÷ 240,000 = 1.25 次。",
+        "【步驟 2｜期末應收帳款】應收週轉率 = 360 ÷ 36 = 10 次 → 平均應收 = 300,000 ÷ 10 = $30,000 → 期末應收 = 30,000 × 2 - 20,000 = $40,000。",
+        "【步驟 3｜銷貨成本與期末存貨】銷貨成本 = 300,000 × (1 - 30%) = $210,000；期末存貨 = 40,000 + 201,000 - 5,000 + 4,000 - 210,000 = $30,000（銷貨運費不計入）。",
+        "【步驟 4｜平均售貨天數與營業週期】平均存貨 = 35,000 → 存貨週轉率 = 210,000 ÷ 35,000 = 6 次 → 售貨天數 = 360 ÷ 6 = 60 天 → 營業週期 = 60 + 36 = 96 天。"
+      ]
+    },
+    {
+      id: "c8", chapter: "第五章", source: "114 年記帳士申論第二題 — 甲公司",
+      title: "前期錯誤更正綜合計算（PPE 與存貨）",
+      desc: "甲公司 X4 年發現：(1) X1 初購入 $600,000 機器誤記為費用（10 年直線法、無殘值）；(2) X1 底盤點存貨誤將受託寄銷 $50,000 及寄銷他處 $80,000 計入期末存貨；(3) X2 底將目的地交貨運送途中進貨 $30,000 及目的地交貨運送途中銷貨 $40,000 皆未計入存貨。原申報 X2 年淨利 $300,000，X3 底保留盈餘 $2,000,000。",
+      inputs: [
+        { key: "ni", label: "X2 年正確淨利", unit: "元", ans: 330000, tol: 1 },
+        { key: "re", label: "X3 年底正確保留盈餘", unit: "元", ans: 2420000, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜機器誤記費用影響】每年應補提折舊 600,000 ÷ 10 = $60,000 → X2 淨利 -60,000；至 X3 底補計成本 +600,000 減三年累計折舊 -180,000 → 保留盈餘淨增 +$420,000。",
+        "【步驟 2｜X1 底存貨錯誤】受託寄銷 $50,000 非本公司所有，導致 X1 期末存貨高估 $50,000 → X2 期初存貨高估 → X2 淨利低估 $50,000（須加回 +50,000），至 X2 底已自動抵銷。",
+        "【步驟 3｜X2 底在途存貨】目的地交貨銷貨 $40,000 所有權仍屬甲公司，未計入使 X2 期末存貨低估 → X2 淨利低估 $40,000（須加回 +40,000），至 X3 底已自動抵銷。",
+        "【步驟 4｜彙總正確數】X2 正確淨利 = 300,000 - 60,000 + 50,000 + 40,000 = $330,000；X3 底正確保留盈餘 = 2,000,000 + 420,000 = $2,420,000。"
+      ]
+    },
+    {
+      id: "c9", chapter: "第六章", source: "104 年記帳士申論題 / 範例二十五 — 甲公司",
+      title: "由淨利率與利息保障倍數反推利息費用",
+      desc: "甲公司 X2 年銷貨收入 $30,000,000、淨利率 10%、所得稅率 20%、利息保障倍數 11 倍（營業外損益只有利息費用一項）。求甲公司 X2 年之利息費用金額。",
+      inputs: [
+        { key: "int", label: "X2 年利息費用", unit: "元", ans: 375000, tol: 1 }
+      ],
+      steps: [
+        "【步驟 1｜求稅後淨利】30,000,000 × 10% = $3,000,000。",
+        "【步驟 2｜還原稅前淨利】3,000,000 ÷ (1 - 20%) = $3,750,000。",
+        "【步驟 3｜代入利息保障倍數公式】EBIT = 3,750,000 + I；(3,750,000 + I) ÷ I = 11 ⇒ 3,750,000 + I = 11I ⇒ 10I = 3,750,000 ⇒ I = $375,000。"
+      ]
+    }
+  ],
+
+  // 5. 模組五：考試題庫（共 18 題：教材第五節 12 題 + 一至四節補充 6 題）
+  quizBank: [
+    {
+      id: "q1", type: "選擇題", diff: "基礎", chapter: "第一章", source: "教材 5.1 題目 1（改編自《財務報表分析》）",
+      q: "某公司的流動比率為 2:1，下列哪一項交易或活動將使該公司的流動比率「下降」？",
+      options: ["(A) 宣告 5% 的股票股利", "(B) 收到客戶還來短期欠款", "(C) 清償短期負債", "(D) 賒購商品"],
+      ans: 3,
+      exp: "(A) 權益內部重分類，不變；(B) 現金增、應收減，流動資產總額不變；(C) 流動資產與負債同減，原比率 > 1 故上升；(D) 存貨與應付帳款同增，原比率 > 1 故下降。"
+    },
+    {
+      id: "q2", type: "選擇題", diff: "基礎", chapter: "第一章", source: "教材 5.1 題目 2（綜合 EAS 2 及財務報表分析）",
+      q: "下列關於營業週期與財務比率之敘述，何者正確？",
+      options: ["(A) 營業週期等於存貨週轉天數加上應收帳款週轉天數，再減去應付帳款週轉天數", "(B) 若企業之正常營業週期無法明確辨認，依 EAS 2 第 31 條應假定為 6 個月", "(C) 備抵法下沖銷無法收回之應收帳款，會使速動比率下降", "(D) 計算利息保障倍數時，分子應採用稅前息前利益 (EBIT)"],
+      ans: 3,
+      exp: "(A) 減應付天數者為現金轉換週期；(B) EAS 2 §31 假定為 12 個月；(C) 沖銷壞帳不影響應收帳款淨額，速動比率不變；(D) 正確。"
+    },
+    {
+      id: "q3", type: "選擇題", diff: "基礎", chapter: "第四章", source: "教材 5.1 題目 3（114 年記帳士測驗題第 12 題）",
+      q: "在考慮淨變現價值之前，下列哪一種計算存貨成本之方法，能提供期末存貨評價最攸關的資訊？",
+      options: ["(A) 先進先出法", "(B) 加權平均法（定期盤存制）", "(C) 移動平均法（永續盤存制）", "(D) 只要一致使用同一種方法，任何方法均沒有差異"],
+      ans: 0,
+      exp: "依據 EAS 5 觀念，先進先出法 (FIFO) 下期末存貨為最近期購入者，成本最接近期末市價，最具攸關性。"
+    },
+    {
+      id: "q4", type: "選擇題", diff: "進階", chapter: "第二章", source: "教材 5.2 題目 4（107 年記帳士測驗題第 1 題）",
+      q: "丁公司 X3/7/31 核對銀行對帳單發現：未兌現支票 $50,000、銀行代收票據 $47,500、存款不足退票 $90,200、在途存款 $81,600、支付供應商支票 $3,600 帳上誤記為 $6,300。請問公司調整分錄對「現金」科目的淨影響為何？",
+      options: ["(A) 借記現金 $40,000", "(B) 貸記現金 $40,000", "(C) 貸記現金 $45,400", "(D) 借記現金 $71,600"],
+      ans: 1,
+      exp: "銀行代收 +47,500、退票 -90,200、支票誤記回沖 +2,700，合計現金淨減少 $40,000（貸記現金 $40,000）。"
+    },
+    {
+      id: "q5", type: "計算題", diff: "進階", chapter: "第三章", source: "教材 5.2 題目 5（向日葵《應收款項》題 2）",
+      q: "台北公司 88 年底應收帳款 $2,000,000、備抵壞帳貸餘 $60,000（3%）。89 年賒銷 $5,000,000、收現 $4,700,000、沖銷呆帳 $70,000。89 年底仍估計 3% 無法收回，則 89 年底應提列之壞帳費用為多少？",
+      options: ["(A) $66,900", "(B) $56,900", "(C) $76,900", "(D) $70,000"],
+      ans: 2,
+      exp: "期末應收 = 2,230,000，應有貸餘 = 66,900；調整前餘額 = 60,000 - 70,000 = 借餘 10,000；應提列 = 66,900 + 10,000 = $76,900。"
+    },
+    {
+      id: "q6", type: "計算題", diff: "進階", chapter: "第四章", source: "教材 5.2 題目 6（114 年記帳士申論第一題）",
+      q: "甲農場以 $20,000 購入蛋雞並付運入運費 $500；當日公允價值 $21,000，若立即出售須付運至市場運費 $300 及出售成本 $400。依 EAS 30，購入當日認列之生物資產金額與損益影響為何？",
+      options: ["(A) 生物資產 $20,500，損益 $0", "(B) 生物資產 $20,300，損失 $200", "(C) 生物資產 $21,000，利益 $500", "(D) 生物資產 $20,300，利益 $300"],
+      ans: 1,
+      exp: "FVLCS = 21,000 - 300 - 400 = $20,300；付現 = 20,000 + 500 = $20,500；差額認列原始認列生物資產損失 $200。"
+    },
+    {
+      id: "q7", type: "計算題", diff: "基礎", chapter: "第四章", source: "教材 5.3 題目 7（107 年記帳士測驗題）",
+      q: "丙公司銷貨總額 $500,000、可供銷售商品總額 $650,000、銷貨折扣 $20,000、銷貨運費 $5,000、毛利率 25%。以毛利率法估計期末存貨為何？",
+      options: ["(A) $275,000", "(B) $290,000", "(C) $293,750", "(D) $360,000"],
+      ans: 1,
+      exp: "銷貨淨額 = 500,000 - 20,000 = 480,000；估計銷貨成本 = 480,000 × 75% = 360,000；估計期末存貨 = 650,000 - 360,000 = $290,000。"
+    },
+    {
+      id: "q8", type: "計算題", diff: "進階", chapter: "第三章", source: "教材 5.3 題目 8（向日葵《應收款項》）",
+      q: "大成公司於 8/15 持 7/15 收取之年息 12%、90 天期票據 $200,000 向銀行貼現，得款 $200,850（每月以 30 天計）。請問銀行貼現率與實質貼現年利率分別約為何？",
+      options: ["(A) 12%、12.36%", "(B) 15%、15.38%", "(C) 14.5%、15%", "(D) 15%、15%"],
+      ans: 1,
+      exp: "到期值 206,000，貼現息 5,150；206,000 × i × (2/12) = 5,150 ⇒ i = 15%；實質年利率 = (5,150/200,850) × 6 ≈ 15.38%。"
+    },
+    {
+      id: "q9", type: "計算題", diff: "基礎", chapter: "第六章", source: "教材 5.3 題目 9（《財務報表分析》範例十三）",
+      q: "丙公司期初存貨 $300,000，期末存貨為期初的 1.2 倍，存貨週轉率 8 次，毛利率 40%，則當年度銷貨收入為何？",
+      options: ["(A) $2,640,000", "(B) $4,000,000", "(C) $4,400,000", "(D) $6,600,000"],
+      ans: 2,
+      exp: "平均存貨 = (300,000 + 360,000)/2 = 330,000；銷貨成本 = 330,000 × 8 = 2,640,000；銷貨收入 = 2,640,000 ÷ (1 - 40%) = $4,400,000。"
+    },
+    {
+      id: "q10", type: "綜合應用題", diff: "挑戰", chapter: "第六章", source: "教材 5.4 題目 10（《財務報表分析》範例二十四）",
+      q: "甲公司期初存貨 $40,000、應收 $20,000；進貨 $201,000、進貨折讓 $5,000、進貨運費 $4,000、銷貨運費 $12,500；毛利率 30%、全賒銷 $300,000；平均收款期間 36 天（360 天計）。請問甲公司營業週期為何？",
+      options: ["(A) 60 天", "(B) 84 天", "(C) 96 天", "(D) 108 天"],
+      ans: 2,
+      exp: "銷貨成本 210,000，期末存貨 30,000，平均存貨 35,000，存貨週轉率 6 次（60 天）；營業週期 = 60 + 36 = 96 天。"
+    },
+    {
+      id: "q11", type: "綜合應用題", diff: "挑戰", chapter: "第五章", source: "教材 5.4 題目 11（114 年記帳士申論第二題）",
+      q: "甲公司原報 X2 淨利 $300,000、X3 底保留盈餘 $2,000,000。發現：(1) X1 初買 $600,000 機器（10 年直線）誤記費用；(2) X1 底受託寄銷 $50,000 誤計入存貨；(3) X2 底目的地交貨銷貨 $40,000 未計入存貨。則 X2 正確淨利與 X3 底正確保留盈餘分別為何？",
+      options: ["(A) $330,000 / $2,420,000", "(B) $240,000 / $2,420,000", "(C) $330,000 / $2,460,000", "(D) $390,000 / $2,380,000"],
+      ans: 0,
+      exp: "X2 淨利 = 300,000 - 60,000 + 50,000 + 40,000 = $330,000；存貨錯誤至 X3 底皆自動抵銷，X3 底保留盈餘 = 2,000,000 + 600,000 - 180,000 = $2,420,000。"
+    },
+    {
+      id: "q12", type: "綜合應用題", diff: "挑戰", chapter: "第六章", source: "教材 5.4 題目 12（104 年記帳士申論題）",
+      q: "甲公司銷貨收入 $30,000,000、淨利率 10%、所得稅率 20%、利息保障倍數 11 倍（營業外損益僅有利息費用）。求利息費用金額？",
+      options: ["(A) $300,000", "(B) $340,909", "(C) $375,000", "(D) $412,500"],
+      ans: 2,
+      exp: "稅後淨利 3,000,000 → 稅前淨利 3,750,000 → (3,750,000 + I) / I = 11 ⇒ 10I = 3,750,000 ⇒ I = $375,000。"
+    },
+    // 以下 6 題為依據教材一至四節補充之核心觀念題
+    {
+      id: "q13", type: "選擇題", diff: "進階", chapter: "第一章", source: "教材 1.5（EAS 12 §16 準則差異）",
+      q: "依據企業會計準則公報第 12 號（EAS 12）規定，關於遞延所得稅資產之認列，下列何者正確？",
+      options: ["(A) 採總額法全額認列，再提列備抵評價科目", "(B) 僅就「很有可能實現」部分直接認列，不另設備抵評價科目", "(C) 一律不得認列遞延所得稅資產", "(D) 僅於課稅損失確定抵減時始得認列"],
+      ans: 1,
+      exp: "EAS 12 §16 採淨額法精神，僅就「很有可能有課稅所得以供使用」部分直接認列遞延所得稅資產，不設舊有 FAS 22 之備抵評價科目。"
+    },
+    {
+      id: "q14", type: "選擇題", diff: "進階", chapter: "第六章", source: "教材 2.1（EAS 15 §14 金融資產除列）",
+      q: "依據 EAS 15 第 14 條規定，下列何者「非」金融資產應予除列之條件？",
+      options: ["(A) 來自金融資產現金流量之合約權利失效或已交割", "(B) 金融資產所有權之幾乎所有風險及報酬已移轉", "(C) 雖保留部分重大風險及報酬，但已將控制權移轉予另一方", "(D) 金融資產之公允價值發生重大下跌"],
+      ans: 3,
+      exp: "公允價值下跌屬於評價或減損問題，並非除列條件；(A)(B)(C) 為 EAS 15 §14 除列判斷三步驟。"
+    },
+    {
+      id: "q15", type: "選擇題", diff: "進階", chapter: "第五章", source: "教材 3.3（114 年記帳士測驗題情境）",
+      q: "機器原成本 $800,000、10 年直線法無殘值，X6 底未減損應有帳面金額為 $320,000。若 X6 底減損後帳面金額為 $300,000，且可回收金額回升至 $380,000，則可認列減損迴轉利益為何？",
+      options: ["(A) $80,000", "(B) $20,000", "(C) $60,000", "(D) $0"],
+      ans: 1,
+      exp: "減損迴轉後帳面金額不得超過未減損應有帳面金額 $320,000，故最多迴轉 $20,000。"
+    },
+    {
+      id: "q16", type: "計算題", diff: "進階", chapter: "第四章", source: "教材 4.2（進貨折扣隱含年利率）",
+      q: "若供應商提供付款條件「1/10, n/30」（一年以 365 天計），則放棄現金折扣所隱含之相當年利率約為何？",
+      options: ["(A) 18.25%", "(B) 18.43%", "(C) 12.17%", "(D) 36.50%"],
+      ans: 1,
+      exp: "隱含年利率 = [1% / (1 - 1%)] × [365 / (30 - 10)] = (0.01 / 0.99) × (365 / 20) ≈ 18.43%。"
+    },
+    {
+      id: "q17", type: "選擇題", diff: "基礎", chapter: "第六章", source: "教材 3.3（114 年記帳士測驗題第 16 題）",
+      q: "企業提前贖回發行在外之公司債時，計算「贖回公司債損益」應比較哪兩個金額？",
+      options: ["(A) 贖回價格（不含應付利息）與贖回當日公司債攤銷後成本", "(B) 贖回總付現數（含應付利息）與公司債面額", "(C) 公司債原始發行價格與面額", "(D) 贖回價格與到期值"],
+      ans: 0,
+      exp: "計算提前贖回公司債損益時，僅需比較「贖回價格」與「贖回當日公司債攤銷後成本」，不可將應付利息混入贖回損益。"
+    },
+    {
+      id: "q18", type: "選擇題", diff: "基礎", chapter: "第二章", source: "教材 2.1（銀行調節表認列分錄條件）",
+      q: "下列關於銀行調節表調整分錄的敘述，何者正確？",
+      options: ["(A) 在途存款應借記現金、貸記應收帳款", "(B) 未兌現支票應借記應付帳款、貸記現金", "(C) 僅「銀行已處理但公司未入帳」與「公司端記帳錯誤」需做調整分錄", "(D) 銀行端記帳錯誤必須在公司帳上做調整分錄"],
+      ans: 2,
+      exp: "在途存款、未兌現支票與銀行端錯誤皆不需在公司帳上做分錄。"
+    }
+  ]
+};
+
+/* ============================================================================
+   狀態管理與 localStorage 持久化 (State & Persistence)
+   ============================================================================ */
+const STORAGE_KEY = "accounting_eas_learning_v1";
+
+let appState = {
+  currentModule: "concepts",
+  currentChapter: "ch1",
+  formulaFilter: "全部",
+  quizFilter: { type: "全部", diff: "全部", chapter: "全部" },
+  jeIndex: 0,
+  calcIndex: 0,
+  // 以下會存入 localStorage
+  records: {
+    completedChapters: [], // 已讀完章節 id
+    answered: {},          // { itemId: { chapter, correct: bool, attempts: n } }
+    mistakes: {}           // { itemId: { id, mod, chapter, title, q, options, ans, exp, count, mastered } }
+  }
+};
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.answered) {
+        appState.records = {
+          completedChapters: parsed.completedChapters || [],
+          answered: parsed.answered || {},
+          mistakes: parsed.mistakes || {}
+        };
+      }
+    }
+  } catch (e) {
+    console.warn("讀取學習紀錄失敗", e);
+  }
+  updateMistakeBadge();
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.records));
+  } catch (e) {
+    console.warn("儲存學習紀錄失敗", e);
+  }
+  updateMistakeBadge();
+}
+
+function recordAttempt(itemId, chapter, isCorrect, mistakeMeta) {
+  const prev = appState.records.answered[itemId] || { chapter, correct: false, attempts: 0 };
+  appState.records.answered[itemId] = {
+    chapter,
+    correct: isCorrect || prev.correct,
+    attempts: prev.attempts + 1
+  };
+  if (!isCorrect && mistakeMeta) {
+    const existing = appState.records.mistakes[itemId];
+    appState.records.mistakes[itemId] = {
+      ...mistakeMeta,
+      count: existing ? existing.count + 1 : 1,
+      mastered: false
+    };
+  }
+  saveRecords();
+}
+
+function updateMistakeBadge() {
+  const pending = Object.values(appState.records.mistakes).filter(m => !m.mastered).length;
+  const badge = document.getElementById("mistakeBadge");
+  if (pending > 0) {
+    badge.textContent = pending;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+
+/* ============================================================================
+   UI 輔助函式 (Sidebar, Toast, Modal)
+   ============================================================================ */
+function toggleSidebar(open) {
+  document.getElementById("sidebar").classList.toggle("open", open);
+  document.getElementById("sidebarOverlay").classList.toggle("open", open);
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function openModal(title, html) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("customModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("customModal").classList.remove("open");
+}
+
+function renderChapterNav() {
+  const ul = document.getElementById("chapterNav");
+  ul.innerHTML = window.ACCOUNTING_DATA.chapters.map(ch => {
+    const done = appState.records.completedChapters.includes(ch.id);
+    const active = appState.currentModule === "concepts" && appState.currentChapter === ch.id;
+    return `<li>
+      <button class="nav-btn chapter-nav-btn ${active ? "active" : ""}" onclick="selectChapter('${ch.id}')">
+        <span>${done ? "✅" : "📄"} ${ch.num}：${ch.title.slice(0, 10)}…</span>
+      </button>
+    </li>`;
+  }).join("");
+}
+
+function switchModule(mod) {
+  appState.currentModule = mod;
+  toggleSidebar(false);
+  document.querySelectorAll("#moduleNav .nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mod === mod);
+  });
+  const titles = {
+    concepts: "模組一：會計觀念教學（7 步驟互動教材）",
+    formulas: "模組二：會計公式學習與即時試算器",
+    journals: "模組三：會計分錄互動練習（借貸填寫器）",
+    calculations: "模組四：計算題互動練習（逐步推導）",
+    quiz: "模組五：考試題庫（即時批改）",
+    records: "模組六：錯題與學習紀錄中心"
+  };
+  document.getElementById("topbarTitle").textContent = titles[mod] || "";
+  renderChapterNav();
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function selectChapter(chId) {
+  appState.currentChapter = chId;
+  switchModule("concepts");
+}
+
+function renderCurrentView() {
+  const container = document.getElementById("appContent");
+  switch (appState.currentModule) {
+    case "concepts": renderConcepts(container); break;
+    case "formulas": renderFormulas(container); break;
+    case "journals": renderJournals(container); break;
+    case "calculations": renderCalculations(container); break;
+    case "quiz": renderQuiz(container); break;
+    case "records": renderRecords(container); break;
+  }
+}
+
+/* ============================================================================
+   模組一：會計觀念教學 (7 步驟章節式教材)
+   ============================================================================ */
+function renderConcepts(container) {
+  const ch = window.ACCOUNTING_DATA.chapters.find(c => c.id === appState.currentChapter);
+  const chIdx = window.ACCOUNTING_DATA.chapters.findIndex(c => c.id === ch.id);
+  const isDone = appState.records.completedChapters.includes(ch.id);
+
+  let html = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="tag tag-tip">${ch.num}</span>
+          <h2 class="card-title" style="display:inline-block;">${ch.title}</h2>
+          <p style="color:var(--text-muted); font-size:13.5px; margin-top:4px;">${ch.subtitle}</p>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="toggleAllAccordions(true)">展開全部</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleAllAccordions(false)">收合全部</button>
+          <button class="btn ${isDone ? "btn-success" : "btn-primary"} btn-sm" onclick="toggleChapterDone('${ch.id}')">
+            ${isDone ? "✅ 已標記完成" : "☐ 標記本章已讀完"}
+          </button>
+        </div>
+      </div>
+
+      <div id="chapterAccordions">
+        ${ch.steps.map((s, idx) => {
+          let bodyContent = s.html || "";
+          if (s.practiceId) {
+            const p = window.ACCOUNTING_DATA.inlinePractices[s.practiceId];
+            bodyContent = `
+              <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid var(--border);">
+                <p style="font-weight:700; margin-bottom:10px;">📝 隨堂檢核：${p.q}</p>
+                <div id="inlineOpts_${p.id}">
+                  ${p.options.map((opt, oi) => `
+                    <button class="option-btn" onclick="checkInlinePractice('${p.id}', ${oi}, this)">${opt}</button>
+                  `).join("")}
+                </div>
+                <div id="inlineFb_${p.id}"></div>
+              </div>
+            `;
+          }
+          return `
+            <div class="accordion-item ${idx === 0 ? "open" : ""}">
+              <button class="accordion-header" onclick="this.parentElement.classList.toggle('open')">
+                <span><span class="step-num">Step ${idx + 1}</span>${s.step}</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-body">${bodyContent}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="no-print" style="display:flex; justify-content:space-between; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+        ${chIdx > 0
+          ? `<button class="btn btn-outline" onclick="selectChapter('${window.ACCOUNTING_DATA.chapters[chIdx - 1].id}')">← 上一章</button>`
+          : `<div></div>`}
+        ${chIdx < window.ACCOUNTING_DATA.chapters.length - 1
+          ? `<button class="btn btn-primary" onclick="selectChapter('${window.ACCOUNTING_DATA.chapters[chIdx + 1].id}')">下一章 →</button>`
+          : `<button class="btn btn-success" onclick="switchModule('formulas')">前往模組二：公式學習 →</button>`}
+      </div>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+function toggleAllAccordions(open) {
+  document.querySelectorAll("#chapterAccordions .accordion-item").forEach(el => {
+    el.classList.toggle("open", open);
+  });
+}
+
+function toggleChapterDone(chId) {
+  const arr = appState.records.completedChapters;
+  const idx = arr.indexOf(chId);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(chId);
+  saveRecords();
+  renderChapterNav();
+  renderCurrentView();
+  showToast(idx >= 0 ? "已取消完成標記" : "已標記本章完成！");
+}
+
+function checkInlinePractice(pid, chosenIdx, btnEl) {
+  const p = window.ACCOUNTING_DATA.inlinePractices[pid];
+  const isCorrect = chosenIdx === p.ans;
+  const wrap = document.getElementById(`inlineOpts_${pid}`);
+  wrap.querySelectorAll(".option-btn").forEach((b, i) => {
+    b.classList.remove("selected", "correct", "wrong");
+    if (i === p.ans) b.classList.add("correct");
+    else if (i === chosenIdx && !isCorrect) b.classList.add("wrong");
+  });
+  document.getElementById(`inlineFb_${pid}`).innerHTML = `
+    <div class="feedback-box ${isCorrect ? "ok" : "err"}">
+      <strong>${isCorrect ? "✅ 答對了！" : "❌ 答錯了，已自動加入錯題本！"}</strong><br>
+      ${p.exp}
+    </div>
+  `;
+  recordAttempt(pid, p.chapter, isCorrect, {
+    id: pid, mod: "觀念隨堂練習", chapter: p.chapter,
+    title: `${p.chapter}隨堂檢核`, q: p.q, options: p.options, ans: p.ans, exp: p.exp
+  });
+}
+
+/* ============================================================================
+   模組二：會計公式學習與即時試算器
+   ============================================================================ */
+function renderFormulas(container) {
+  const cats = ["全部", "銀行調節", "應收與票據", "存貨與折扣", "折舊與減損", "償債與結構", "經營與獲利"];
+  const list = appState.formulaFilter === "全部"
+    ? window.ACCOUNTING_DATA.formulas
+    : window.ACCOUNTING_DATA.formulas.filter(f => f.cat === appState.formulaFilter);
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🧮 核心會計公式總覽（共 ${window.ACCOUNTING_DATA.formulas.length} 組）</h2>
+      </div>
+      <div class="filter-bar">
+        ${cats.map(c => `
+          <button class="filter-chip ${appState.formulaFilter === c ? "active" : ""}" onclick="setFormulaFilter('${c}')">${c}</button>
+        `).join("")}
+      </div>
+      <div class="grid-2">
+        ${list.map(f => `
+          <div class="card" style="margin-bottom:0; box-shadow:none; background:#fcfdff;">
+            <div style="margin-bottom:8px;">
+              <span class="tag tag-tip">${f.cat}</span>
+              <strong style="font-size:15.5px; color:var(--navy);">${f.name}</strong>
+            </div>
+            <div class="formula-box" style="font-size:13.5px;">${f.math}</div>
+            <p style="font-size:13.5px; margin-bottom:5px;"><strong>變數意義：</strong>${f.vars}</p>
+            <p style="font-size:13.5px; margin-bottom:5px;"><strong>適用條件：</strong>${f.cond}</p>
+            <p style="font-size:13.5px; margin-bottom:5px;"><strong>推導邏輯：</strong>${f.logic}</p>
+            <p style="font-size:13.5px; margin-bottom:6px; color:var(--navy);"><strong>教材範例：</strong>${f.example}</p>
+            <div class="callout callout-trap" style="padding:8px 12px; font-size:13px; margin:0;">
+              <strong>⚠️ 常見錯誤：</strong>${f.trap}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <!-- 互動式公式試算器 -->
+    <div class="card no-print">
+      <div class="card-header">
+        <h2 class="card-title">⚡ 互動式公式即時試算器</h2>
+      </div>
+      <div class="grid-2">
+        <!-- 試算器 1：雙欄式銀行調節表 -->
+        <div style="border:1px solid var(--border); border-radius:8px; padding:14px;">
+          <h4 style="color:var(--navy); margin-bottom:10px;">1. 雙欄式銀行調節表平衡檢核器</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+            <label>對帳單餘額<input type="number" id="br_bank" value="100000" style="width:100%;"></label>
+            <label>公司帳面餘額<input type="number" id="br_book" value="200000" style="width:100%;"></label>
+            <label>+ 在途存款<input type="number" id="br_dit" value="30000" style="width:100%;"></label>
+            <label>+ 銀行代收/利息<input type="number" id="br_col" value="22000" style="width:100%;"></label>
+            <label>- 未兌現支票<input type="number" id="br_oc" value="20000" style="width:100%;"></label>
+            <label>- 手續費/代付息<input type="number" id="br_fee" value="6000" style="width:100%;"></label>
+            <label>± 銀行錯誤<input type="number" id="br_berr" value="50000" style="width:100%;"></label>
+            <label>- 退票 (NSF)<input type="number" id="br_nsf" value="56000" style="width:100%;"></label>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="calcBankRec()">立即檢核平衡</button>
+          <div id="br_res" style="margin-top:8px; font-size:13.5px;"></div>
+        </div>
+
+        <!-- 試算器 2：SYD / DDB 折舊試算器 -->
+        <div style="border:1px solid var(--border); border-radius:8px; padding:14px;">
+          <h4 style="color:var(--navy); margin-bottom:10px;">2. SYD / DDB 折舊試算器</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+            <label>資產成本 / 帳面<input type="number" id="dep_cost" value="584600" style="width:100%;"></label>
+            <label>估計殘值<input type="number" id="dep_salv" value="20000" style="width:100%;"></label>
+            <label>耐用年限 (N)<input type="number" id="dep_n" value="8" step="0.5" style="width:100%;"></label>
+            <label>第幾年 (SYD 用)<input type="number" id="dep_yr" value="1" style="width:100%;"></label>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="calcDep()">試算年折舊</button>
+          <div id="dep_res" style="margin-top:8px; font-size:13.5px;"></div>
+        </div>
+
+        <!-- 試算器 3：進貨折扣隱含年利率 -->
+        <div style="border:1px solid var(--border); border-radius:8px; padding:14px;">
+          <h4 style="color:var(--navy); margin-bottom:10px;">3. 進貨折扣隱含年利率試算器</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; font-size:13px;">
+            <label>折扣率 (%)<input type="number" id="disc_r" value="1" step="0.1" style="width:100%;"></label>
+            <label>折扣期 (天)<input type="number" id="disc_d" value="10" style="width:100%;"></label>
+            <label>信用期 (天)<input type="number" id="disc_c" value="30" style="width:100%;"></label>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="calcDisc()">計算隱含年利率</button>
+          <div id="disc_res" style="margin-top:8px; font-size:13.5px;"></div>
+        </div>
+
+        <!-- 試算器 4：財務比率與營業週期 -->
+        <div style="border:1px solid var(--border); border-radius:8px; padding:14px;">
+          <h4 style="color:var(--navy); margin-bottom:10px;">4. 財務比率與營業週期試算器</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+            <label>銷貨收入<input type="number" id="fr_rev" value="6000" style="width:100%;"></label>
+            <label>銷貨成本<input type="number" id="fr_cogs" value="4200" style="width:100%;"></label>
+            <label>平均應收帳款<input type="number" id="fr_ar" value="550" style="width:100%;"></label>
+            <label>平均存貨<input type="number" id="fr_inv" value="675" style="width:100%;"></label>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="calcRatios()">計算週轉與營業週期</button>
+          <div id="fr_res" style="margin-top:8px; font-size:13.5px;"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setFormulaFilter(cat) {
+  appState.formulaFilter = cat;
+  renderCurrentView();
+}
+
+function calcBankRec() {
+  const v = id => parseFloat(document.getElementById(id).value) || 0;
+  const bankAdj = v("br_bank") + v("br_dit") - v("br_oc") + v("br_berr");
+  const bookAdj = v("br_book") + v("br_col") - v("br_fee") - v("br_nsf");
+  const eq = Math.abs(bankAdj - bookAdj) < 0.01;
+  document.getElementById("br_res").innerHTML = `
+    <div class="feedback-box ${eq ? "ok" : "err"}" style="margin-top:6px; padding:8px 12px;">
+      調整後銀行餘額：<strong>$${bankAdj.toLocaleString()}</strong> ｜ 調整後帳面餘額：<strong>$${bookAdj.toLocaleString()}</strong><br>
+      ${eq ? "✅ 雙邊完全平衡！" : `❌ 尚有差額 $${Math.abs(bankAdj - bookAdj).toLocaleString()}`}
+    </div>
+  `;
+}
+
+function calcDep() {
+  const cost = parseFloat(document.getElementById("dep_cost").value) || 0;
+  const salv = parseFloat(document.getElementById("dep_salv").value) || 0;
+  const n = parseFloat(document.getElementById("dep_n").value) || 1;
+  const yr = parseFloat(document.getElementById("dep_yr").value) || 1;
+  const sydSum = (n * (n + 1)) / 2;
+  const rem = Math.max(0, n - yr + 1);
+  const syd = (cost - salv) * (rem / sydSum);
+  const ddb = cost * (2 / n);
+  document.getElementById("dep_res").innerHTML = `
+    <div class="feedback-box ok" style="margin-top:6px; padding:8px 12px;">
+      <strong>SYD 第 ${yr} 年整年折舊：</strong>$${Math.round(syd).toLocaleString()}<br>
+      <strong>DDB 當期整年折舊（不扣殘值）：</strong>$${Math.round(ddb).toLocaleString()}
+    </div>
+  `;
+}
+
+function calcDisc() {
+  const r = (parseFloat(document.getElementById("disc_r").value) || 0) / 100;
+  const d = parseFloat(document.getElementById("disc_d").value) || 0;
+  const c = parseFloat(document.getElementById("disc_c").value) || 0;
+  if (c <= d || r >= 1) {
+    document.getElementById("disc_res").innerHTML = `<div class="feedback-box err">信用期間須大於折扣期間。</div>`;
+    return;
+  }
+  const ear = (r / (1 - r)) * (365 / (c - d)) * 100;
+  document.getElementById("disc_res").innerHTML = `
+    <div class="feedback-box ok" style="margin-top:6px; padding:8px 12px;">
+      放棄折扣之隱含年利率：<strong>${ear.toFixed(2)}%</strong>（以 365 天計）
+    </div>
+  `;
+}
+
+function calcRatios() {
+  const rev = parseFloat(document.getElementById("fr_rev").value) || 0;
+  const cogs = parseFloat(document.getElementById("fr_cogs").value) || 0;
+  const ar = parseFloat(document.getElementById("fr_ar").value) || 1;
+  const inv = parseFloat(document.getElementById("fr_inv").value) || 1;
+  const arTurn = rev / ar;
+  const invTurn = cogs / inv;
+  const arDays = 365 / arTurn;
+  const invDays = 365 / invTurn;
+  document.getElementById("fr_res").innerHTML = `
+    <div class="feedback-box ok" style="margin-top:6px; padding:8px 12px;">
+      應收週轉率：<strong>${arTurn.toFixed(2)} 次</strong>（${Math.round(arDays)} 天）｜
+      存貨週轉率：<strong>${invTurn.toFixed(2)} 次</strong>（${Math.round(invDays)} 天）<br>
+      營業週期：<strong>${Math.round(arDays + invDays)} 天</strong>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   模組三：會計分錄互動練習（借貸填寫器）
+   ============================================================================ */
+let jeRows = [];
+
+function renderJournals(container) {
+  const probs = window.ACCOUNTING_DATA.journalProblems;
+  const p = probs[appState.jeIndex];
+  if (!jeRows.length) {
+    jeRows = [
+      { side: "D", acc: p.accounts[0], amt: "" },
+      { side: "C", acc: p.accounts[1], amt: "" }
+    ];
+  }
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">✍️ 會計分錄互動練習（共 ${probs.length} 題）</h2>
+        <div class="filter-bar" style="margin-bottom:0;">
+          ${probs.map((item, idx) => `
+            <button class="filter-chip ${idx === appState.jeIndex ? "active" : ""}" onclick="selectJournal(${idx})">第 ${idx + 1} 題</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <span class="tag tag-tip">${p.chapter}</span>
+        <span class="tag tag-eas">${p.source}</span>
+        <h3 style="margin-top:8px; color:var(--navy);">${p.title}</h3>
+        <p style="margin-top:6px; background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid var(--border);">${p.desc}</p>
+      </div>
+
+      <div id="jeRowsWrap"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding:10px 14px; background:#f8fafc; border-radius:8px;">
+        <div>
+          <button class="btn btn-outline btn-sm" onclick="addJeRow('D')">＋ 新增借方列</button>
+          <button class="btn btn-outline btn-sm" onclick="addJeRow('C')">＋ 新增貸方列</button>
+        </div>
+        <div id="jeBalanceStatus" style="font-weight:700; font-size:14px;"></div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="gradeJournal()">✅ 批改分錄答案</button>
+        <button class="btn btn-outline" onclick="toggleJeSolution()">👁️ 顯示正確分錄與借貸原因</button>
+      </div>
+
+      <div id="jeFeedback"></div>
+      <div id="jeSolutionBox" class="hidden" style="margin-top:14px;"></div>
+    </div>
+  `;
+  renderJeRows();
+}
+
+function selectJournal(idx) {
+  appState.jeIndex = idx;
+  jeRows = [];
+  renderCurrentView();
+}
+
+function renderJeRows() {
+  const p = window.ACCOUNTING_DATA.journalProblems[appState.jeIndex];
+  const wrap = document.getElementById("jeRowsWrap");
+  wrap.innerHTML = jeRows.map((r, i) => `
+    <div class="je-row">
+      <select onchange="updateJeRow(${i}, 'side', this.value)" style="color:${r.side === 'D' ? 'var(--debit)' : 'var(--credit)'}; font-weight:700;">
+        <option value="D" ${r.side === 'D' ? 'selected' : ''}>借方</option>
+        <option value="C" ${r.side === 'C' ? 'selected' : ''}>貸方</option>
+      </select>
+      <select onchange="updateJeRow(${i}, 'acc', this.value)">
+        ${p.accounts.map(a => `<option value="${a}" ${r.acc === a ? 'selected' : ''}>${a}</option>`).join("")}
+      </select>
+      <input type="number" placeholder="輸入金額" value="${r.amt}" oninput="updateJeRow(${i}, 'amt', this.value)">
+      <button class="btn btn-outline btn-sm" onclick="removeJeRow(${i})" title="刪除此列">✕</button>
+    </div>
+  `).join("");
+  updateJeBalance();
+}
+
+function addJeRow(side) {
+  const p = window.ACCOUNTING_DATA.journalProblems[appState.jeIndex];
+  jeRows.push({ side, acc: p.accounts[0], amt: "" });
+  renderJeRows();
+}
+
+function removeJeRow(i) {
+  if (jeRows.length <= 2) {
+    showToast("至少需保留兩列分錄");
+    return;
+  }
+  jeRows.splice(i, 1);
+  renderJeRows();
+}
+
+function updateJeRow(i, field, val) {
+  jeRows[i][field] = val;
+  if (field === "side") renderJeRows();
+  else updateJeBalance();
+}
+
+function updateJeBalance() {
+  let d = 0, c = 0;
+  jeRows.forEach(r => {
+    const num = parseFloat(r.amt) || 0;
+    if (r.side === "D") d += num;
+    else c += num;
+  });
+  const el = document.getElementById("jeBalanceStatus");
+  const bal = d > 0 && Math.abs(d - c) < 0.01;
+  el.innerHTML = `<span style="color:var(--debit);">借方合計：$${d.toLocaleString()}</span> ｜ <span style="color:var(--credit);">貸方合計：$${c.toLocaleString()}</span> ${bal ? "✅ 平衡" : "⚠️ 尚未平衡"}`;
+}
+
+function normalizeJe(list) {
+  return list
+    .map(r => `${r.side}|${r.acc}|${Math.round(parseFloat(r.amt) || 0)}`)
+    .filter(s => !s.endsWith("|0"))
+    .sort()
+    .join(";");
+}
+
+function gradeJournal() {
+  const p = window.ACCOUNTING_DATA.journalProblems[appState.jeIndex];
+  const userNorm = normalizeJe(jeRows);
+  const isCorrect = p.solutions.some(sol => normalizeJe(sol) === userNorm);
+
+  document.getElementById("jeFeedback").innerHTML = `
+    <div class="feedback-box ${isCorrect ? "ok" : "err"}">
+      <strong>${isCorrect ? "✅ 完全正確！借貸科目與金額皆無誤。" : "❌ 分錄有誤，請檢查借貸方向、會計科目或金額（已記入錯題本）。"}</strong><br>
+      ${p.exp}
+    </div>
+  `;
+  recordAttempt(p.id, p.chapter, isCorrect, {
+    id: p.id, mod: "會計分錄練習", chapter: p.chapter,
+    title: p.title, q: p.desc, options: null, ans: null, exp: p.exp
+  });
+}
+
+function toggleJeSolution() {
+  const p = window.ACCOUNTING_DATA.journalProblems[appState.jeIndex];
+  const box = document.getElementById("jeSolutionBox");
+  box.classList.toggle("hidden");
+  if (!box.classList.contains("hidden")) {
+    box.innerHTML = `
+      <div class="table-wrap">
+        <table class="journal-table">
+          <thead><tr><th>會計科目</th><th style="text-align:right;">借方</th><th style="text-align:right;">貸方</th><th>借貸原因解析</th></tr></thead>
+          <tbody>
+            ${p.displaySol.map(s => `
+              <tr>
+                <td class="${s.side === 'D' ? 'debit-cell' : 'credit-cell'}">${s.acc}</td>
+                <td class="amt">${s.side === 'D' ? s.amt.toLocaleString() : ''}</td>
+                <td class="amt">${s.side === 'C' ? s.amt.toLocaleString() : ''}</td>
+                <td style="font-size:13px; color:var(--text-muted);">${s.note}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+/* ============================================================================
+   模組四：計算題互動練習（逐步推導與誤差判讀）
+   ============================================================================ */
+let revealedStepsCount = 0;
+
+function renderCalculations(container) {
+  const probs = window.ACCOUNTING_DATA.calcProblems;
+  const p = probs[appState.calcIndex];
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📐 計算題互動練習（共 ${probs.length} 題）</h2>
+        <div class="filter-bar" style="margin-bottom:0;">
+          ${probs.map((item, idx) => `
+            <button class="filter-chip ${idx === appState.calcIndex ? "active" : ""}" onclick="selectCalc(${idx})">第 ${idx + 1} 題</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <span class="tag tag-tip">${p.chapter}</span>
+      <span class="tag tag-eas">${p.source}</span>
+      <h3 style="margin-top:8px; color:var(--navy);">${p.title}</h3>
+      <p style="margin-top:6px; background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid var(--border);">${p.desc}</p>
+
+      <div class="grid-2" style="margin-top:16px;">
+        ${p.inputs.map(inp => `
+          <label style="display:block; font-size:14px; font-weight:600; color:var(--navy);">
+            ${inp.label}（${inp.unit}）
+            <input type="text" id="calcIn_${inp.key}" placeholder="輸入數字（可含逗號）" style="width:100%; margin-top:4px;">
+          </label>
+        `).join("")}
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="gradeCalc()">✅ 批改計算答案</button>
+        <button class="btn btn-outline" onclick="revealNextCalcStep()">🪜 逐步顯示計算過程</button>
+        <button class="btn btn-outline" onclick="revealAllCalcSteps()">📖 顯示全部步驟</button>
+      </div>
+
+      <div id="calcFeedback"></div>
+      <div id="calcStepsBox" style="margin-top:14px;"></div>
+    </div>
+  `;
+}
+
+function selectCalc(idx) {
+  appState.calcIndex = idx;
+  revealedStepsCount = 0;
+  renderCurrentView();
+}
+
+function gradeCalc() {
+  const p = window.ACCOUNTING_DATA.calcProblems[appState.calcIndex];
+  let allOk = true;
+  const details = p.inputs.map(inp => {
+    const raw = (document.getElementById(`calcIn_${inp.key}`).value || "").replace(/,/g, "").trim();
+    const val = parseFloat(raw);
+    const ok = !isNaN(val) && Math.abs(val - inp.ans) <= inp.tol;
+    if (!ok) allOk = false;
+    return `<li>${inp.label}：您的輸入 <strong>${raw || "未填"}</strong> → ${ok ? "✅ 正確" : `❌ 應為 ${inp.ans.toLocaleString()} ${inp.unit}`}</li>`;
+  });
+
+  document.getElementById("calcFeedback").innerHTML = `
+    <div class="feedback-box ${allOk ? "ok" : "err"}">
+      <strong>${allOk ? "✅ 全部計算正確！" : "❌ 部分答案有誤（已記入錯題本），建議點擊「逐步顯示計算過程」核對。"}</strong>
+      <ul style="margin-left:18px; margin-top:6px;">${details.join("")}</ul>
+    </div>
+  `;
+  recordAttempt(p.id, p.chapter, allOk, {
+    id: p.id, mod: "計算題練習", chapter: p.chapter,
+    title: p.title, q: p.desc, options: null, ans: null, exp: p.steps.join(" ")
+  });
+}
+
+function revealNextCalcStep() {
+  const p = window.ACCOUNTING_DATA.calcProblems[appState.calcIndex];
+  if (revealedStepsCount < p.steps.length) revealedStepsCount++;
+  renderCalcSteps();
+}
+
+function revealAllCalcSteps() {
+  const p = window.ACCOUNTING_DATA.calcProblems[appState.calcIndex];
+  revealedStepsCount = p.steps.length;
+  renderCalcSteps();
+}
+
+function renderCalcSteps() {
+  const p = window.ACCOUNTING_DATA.calcProblems[appState.calcIndex];
+  const box = document.getElementById("calcStepsBox");
+  box.innerHTML = p.steps.slice(0, revealedStepsCount).map(s => `<div class="calc-step">${s}</div>`).join("");
+}
+
+/* ============================================================================
+   模組五：考試題庫（18 題，篩選與即時批改）
+   ============================================================================ */
+function renderQuiz(container) {
+  const f = appState.quizFilter;
+  const types = ["全部", "選擇題", "計算題", "綜合應用題"];
+  const diffs = ["全部", "基礎", "進階", "挑戰"];
+  const chs = ["全部", "第一章", "第二章", "第三章", "第四章", "第五章", "第六章"];
+
+  const list = window.ACCOUNTING_DATA.quizBank.filter(q =>
+    (f.type === "全部" || q.type === f.type) &&
+    (f.diff === "全部" || q.diff === f.diff) &&
+    (f.chapter === "全部" || q.chapter === f.chapter)
+  );
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📝 記帳士考試題庫（顯示 ${list.length} / ${window.ACCOUNTING_DATA.quizBank.length} 題）</h2>
+      </div>
+      <div class="filter-bar">
+        <span style="font-size:13px; font-weight:700; color:var(--navy);">題型：</span>
+        ${types.map(t => `<button class="filter-chip ${f.type === t ? "active" : ""}" onclick="setQuizFilter('type','${t}')">${t}</button>`).join("")}
+      </div>
+      <div class="filter-bar">
+        <span style="font-size:13px; font-weight:700; color:var(--navy);">難度：</span>
+        ${diffs.map(d => `<button class="filter-chip ${f.diff === d ? "active" : ""}" onclick="setQuizFilter('diff','${d}')">${d}</button>`).join("")}
+      </div>
+      <div class="filter-bar">
+        <span style="font-size:13px; font-weight:700; color:var(--navy);">章節：</span>
+        ${chs.map(c => `<button class="filter-chip ${f.chapter === c ? "active" : ""}" onclick="setQuizFilter('chapter','${c}')">${c}</button>`).join("")}
+      </div>
+    </div>
+
+    ${list.map((q, idx) => `
+      <div class="card">
+        <div style="margin-bottom:8px;">
+          <span class="tag tag-tip">${q.type}</span>
+          <span class="tag ${q.diff === '挑戰' ? 'tag-trap' : q.diff === '進階' ? 'tag-eas' : 'tag-credit'}">${q.diff}</span>
+          <span class="tag tag-diff">${q.chapter}</span>
+          <span style="font-size:12.5px; color:var(--text-muted);">${q.source}</span>
+        </div>
+        <p style="font-weight:700; margin-bottom:12px;">${idx + 1}. ${q.q}</p>
+        <div id="qOpts_${q.id}">
+          ${q.options.map((opt, oi) => `
+            <button class="option-btn" onclick="answerQuiz('${q.id}', ${oi})">${opt}</button>
+          `).join("")}
+        </div>
+        <div id="qFb_${q.id}"></div>
+      </div>
+    `).join("")}
+  `;
+}
+
+function setQuizFilter(key, val) {
+  appState.quizFilter[key] = val;
+  renderCurrentView();
+}
+
+function answerQuiz(qid, chosenIdx) {
+  const q = window.ACCOUNTING_DATA.quizBank.find(item => item.id === qid);
+  const isCorrect = chosenIdx === q.ans;
+  const wrap = document.getElementById(`qOpts_${qid}`);
+  wrap.querySelectorAll(".option-btn").forEach((b, i) => {
+    b.classList.remove("selected", "correct", "wrong");
+    if (i === q.ans) b.classList.add("correct");
+    else if (i === chosenIdx && !isCorrect) b.classList.add("wrong");
+  });
+  document.getElementById(`qFb_${qid}`).innerHTML = `
+    <div class="feedback-box ${isCorrect ? "ok" : "err"}">
+      <strong>${isCorrect ? "✅ 答對了！" : "❌ 答錯了，已自動加入錯題本！"}</strong><br>
+      <strong>解析：</strong>${q.exp}
+    </div>
+  `;
+  recordAttempt(qid, q.chapter, isCorrect, {
+    id: qid, mod: "考試題庫", chapter: q.chapter,
+    title: `${q.source}`, q: q.q, options: q.options, ans: q.ans, exp: q.exp
+  });
+}
+
+/* ============================================================================
+   模組六：錯題與學習紀錄中心
+   ============================================================================ */
+function renderRecords(container) {
+  const rec = appState.records;
+  const ansList = Object.values(rec.answered);
+  const totalAns = ansList.length;
+  const totalCorrect = ansList.filter(a => a.correct).length;
+  const accRate = totalAns ? Math.round((totalCorrect / totalAns) * 100) : 0;
+  const chDone = rec.completedChapters.length;
+  const pendingMistakes = Object.values(rec.mistakes).filter(m => !m.mastered);
+
+  const chapters = ["第一章", "第二章", "第三章", "第四章", "第五章", "第六章"];
+
+  container.innerHTML = `
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">總作答題數</div><div class="stat-val">${totalAns}</div></div>
+      <div class="stat-card"><div class="stat-label">整體正確率</div><div class="stat-val" style="color:var(--credit);">${accRate}%</div></div>
+      <div class="stat-card"><div class="stat-label">觀念章節進度</div><div class="stat-val">${chDone} / 6</div></div>
+      <div class="stat-card"><div class="stat-label">待複習錯題數</div><div class="stat-val" style="color:var(--trap);">${pendingMistakes.length}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">📈 各章節作答正確率分析</h2></div>
+      ${chapters.map(ch => {
+        const chItems = ansList.filter(a => a.chapter === ch);
+        const chOk = chItems.filter(a => a.correct).length;
+        const pct = chItems.length ? Math.round((chOk / chItems.length) * 100) : 0;
+        return `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600;">
+              <span>${ch}</span>
+              <span>${chItems.length ? `${chOk}/${chItems.length} 題 (${pct}%)` : "尚未作答"}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%; background:${pct >= 70 ? 'var(--credit)' : pct > 0 ? 'var(--trap)' : '#cbd5e1'};"></div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📌 錯題本（待複習：${pendingMistakes.length} 題）</h2>
+      </div>
+      ${pendingMistakes.length === 0
+        ? `<p style="color:var(--text-muted);">目前沒有待複習的錯題，繼續保持！</p>`
+        : pendingMistakes.map(m => `
+          <div style="border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:10px; background:#fffaf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <span class="tag tag-trap">錯 ${m.count} 次</span>
+                <span class="tag tag-diff">${m.chapter}</span>
+                <span class="tag tag-tip">${m.mod}</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="retryMistake('${m.id}')">🔄 重新練習</button>
+                <button class="btn btn-outline btn-sm" onclick="markMastered('${m.id}')">✅ 標記已精熟</button>
+              </div>
+            </div>
+            <p style="margin-top:8px; font-weight:600;">${m.title}</p>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">${m.q.slice(0, 120)}${m.q.length > 120 ? "…" : ""}</p>
+          </div>
+        `).join("")}
+    </div>
+
+    <div class="card no-print">
+      <div class="card-header"><h2 class="card-title">💾 學習紀錄備份與管理</h2></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-navy" onclick="exportRecords()">⬇️ 匯出學習紀錄 (JSON)</button>
+        <label class="btn btn-outline" style="cursor:pointer;">
+          ⬆️ 匯入學習紀錄 (JSON)
+          <input type="file" accept=".json" style="display:none;" onchange="importRecords(event)">
+        </label>
+        <button class="btn btn-danger" onclick="confirmResetRecords()">🗑️ 重置所有紀錄</button>
+      </div>
+    </div>
+  `;
+}
+
+function retryMistake(id) {
+  const m = appState.records.mistakes[id];
+  if (!m) return;
+  if (m.options && m.options.length) {
+    openModal(`錯題重練｜${m.chapter}`, `
+      <p style="font-weight:700; margin-bottom:12px;">${m.q}</p>
+      <div id="retryOpts">
+        ${m.options.map((o, i) => `<button class="option-btn" onclick="checkRetryMistake('${id}', ${i})">${o}</button>`).join("")}
+      </div>
+      <div id="retryFb"></div>
+    `);
+  } else {
+    openModal(`錯題複習｜${m.title}`, `
+      <p style="margin-bottom:10px;">${m.q}</p>
+      <div class="callout callout-info"><strong>解析與步驟：</strong><br>${m.exp}</div>
+      <button class="btn btn-success" style="margin-top:12px;" onclick="markMastered('${id}'); closeModal();">✅ 我已完全理解，移出錯題本</button>
+    `);
+  }
+}
+
+function checkRetryMistake(id, idx) {
+  const m = appState.records.mistakes[id];
+  const ok = idx === m.ans;
+  document.getElementById("retryFb").innerHTML = `
+    <div class="feedback-box ${ok ? "ok" : "err"}">
+      <strong>${ok ? "✅ 答對了！已標記為「已精熟」並移出待複習清單。" : "❌ 還是答錯，請詳閱解析後再試一次。"}</strong><br>
+      ${m.exp}
+    </div>
+  `;
+  if (ok) {
+    m.mastered = true;
+    saveRecords();
+    renderCurrentView();
+  }
+}
+
+function markMastered(id) {
+  if (appState.records.mistakes[id]) {
+    appState.records.mistakes[id].mastered = true;
+    saveRecords();
+    renderCurrentView();
+    showToast("已標記為精熟！");
+  }
+}
+
+function exportRecords() {
+  const blob = new Blob([JSON.stringify(appState.records, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `accounting_records_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("學習紀錄 JSON 已匯出！");
+}
+
+function importRecords(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data && data.answered) {
+        appState.records = {
+          completedChapters: data.completedChapters || [],
+          answered: data.answered || {},
+          mistakes: data.mistakes || {}
+        };
+        saveRecords();
+        renderChapterNav();
+        renderCurrentView();
+        showToast("學習紀錄匯入成功！");
+      } else {
+        showToast("檔案格式不正確");
+      }
+    } catch {
+      showToast("JSON 解析失敗");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function confirmResetRecords() {
+  openModal("確認重置學習紀錄", `
+    <p style="margin-bottom:16px;">確定要清除所有作答紀錄、章節完成進度與錯題本嗎？此動作無法復原。</p>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-danger" onclick="executeResetRecords()">確定清除</button>
+    </div>
+  `);
+}
+
+function executeResetRecords() {
+  appState.records = { completedChapters: [], answered: {}, mistakes: {} };
+  saveRecords();
+  closeModal();
+  renderChapterNav();
+  renderCurrentView();
+  showToast("所有學習紀錄已清除");
+}
+
+/* ============================================================================
+   系統初始化 (Initialization)
+   ============================================================================ */
+window.addEventListener("DOMContentLoaded", () => {
+  loadRecords();
+  renderChapterNav();
+  renderCurrentView();
+});
+</script>
+</body>
+</html>
